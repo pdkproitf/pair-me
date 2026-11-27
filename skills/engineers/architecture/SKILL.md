@@ -89,8 +89,7 @@ does not write it.
 **Layer state** — check for `docs_context` (default: `.docs/CONTEXT.md`) and its sibling `system.md`:
 - **Absent → fresh generation.** Produce both files from the fact set (Step 2).
 - **Present → reconcile.** Read each existing file fully. This is a reconcile, not a rewrite: keep sections that still match reality, update drifted ones, add sections for new structure, and **preserve hand-written prose** by folding it into the nearest matching section. Treat each template's line-cap and required sections as authoritative.
-- **Legacy directory layer** (`.context/business.md` + `.context/system.md`, or the older `.context/business.md` + `interface.md` + `implementation.md`): migrate — write the merged content to the current `docs_context` file and its sibling `system.md`, then delete the old `.context/` directory. Report the migration explicitly.
-- **Legacy monolithic file** (an existing `.docs/CONTEXT.md` or `.docs/ARCHITECTURE.md` with everything in one file, no companion `system.md`): migrate — split its content into the business sections (→ `docs_context`) and technical/interface sections (→ new `system.md`), per each template. Report the migration explicitly.
+- **Legacy layer** (a `.context/` directory, or a monolithic `.docs/CONTEXT.md` / `.docs/ARCHITECTURE.md` with no companion `system.md`): migrate it. When you find one, read [references/legacy-migration.md](references/legacy-migration.md) for the migration steps for each legacy shape.
 
 Determine the `service` name (kebab-case) from the build file / directory name — used in every file's frontmatter.
 
@@ -126,18 +125,8 @@ Do this once and reuse the fact set for CONTEXT.md and system.md. There is no se
 fact-gathering pass for the manifest — it's projected from these same facts in Step 3.3, so
 nothing is mined twice. For each signal, try the primary tool first; fall back if unavailable.
 
-| Signal | Primary Tool | Query | Fallback |
-|---|---|---|---|
-| **Layers + File Index** | `codebase-memory-mcp` `get_architecture()` | Returns layer structure directly | `ls` top-level dirs under source root |
-| **Tech stack + entry points** | Manual inspection | `build.gradle`/`pom.xml`/`package.json`, run scripts | grep for common patterns |
-| **Domain models** | `graphify` god nodes | Query for entity/model nodes + relationships | grep `entity/**`, `app/models/**` + inspect source |
-| **Data flow** | `codebase-memory-mcp` `trace_path(mode=data_flow)` | Trace 2–3 representative chains | Manual call-chain following via `analyze-code` |
-| **Endpoints** | `codebase-memory-mcp` `search_graph()` | Find all @GetMapping/@PostMapping/routes | grep `@GetMapping`/`routes.rb`/`server/api/**` |
-| **Outbound deps** | `codebase-memory-mcp` `search_graph()` | Find *Client/*Service classes + HTTP calls | grep `*Client`, `*Service`, `WebClient` |
-| **Events** | `codebase-memory-mcp` `search_code()` | Search for @RabbitListener/@KafkaListener | grep listeners + `application.yml`/`application.properties` |
-| **Business workflows** | `graphify` community detection | Clusters of related entities/endpoints | Read integration tests + `README.md` + docs |
-| **Purpose + concepts** | `graphify` semantic relationships | Query entity glossary + domain clusters | Read `README.md`, `docs/`, comments |
-| **Patterns in use** | `design-patterns` (`identify` mode) | Pass the facts already mined above — layers, domain models, class names, file index | Same skill, reading the file index manually |
+Before mining, read [references/codebase-mining-signals.md](references/codebase-mining-signals.md)
+— every signal to mine, with its primary tool, query, and fallback.
 
 **If both codebase-memory-mcp and graphify unavailable:**
 Use `locate-code` / `analyze-code` skills for traversal, or fall back to manual grep + file reading per the "Fallback" column above.
@@ -164,29 +153,9 @@ File: `.docs/CONTEXT.md` · ≤150 lines, ≤175 with the diagram · **`type: bu
 
 #### The optional "System at a Glance" diagram
 
-A single mermaid flowchart at the **bottom** of CONTEXT.md: components and their runtime as nodes,
-transport and payload on the arrows (`HTTPS · /orders`, `AMQP · order.created`, `JDBC`). Topology
-alone would just restate `system.md`'s Data Flow — topology *with* transport and tech is the one
-view neither Data Flow nor Tech Stack gives on its own, which is the only reason this section
-earns its lines.
-
-**Never generate it unprompted.** Decide which case applies:
-
-| Situation | Action |
-|---|---|
-| Fresh generation | **Ask once**, after the four required sections are written. Offer it, describe what it adds in one line, and default to **no** — a repo that doesn't want it should get there by saying nothing. |
-| Reconcile, diagram already present | Re-derive it from this run's facts. Don't ask — it's already opted in. |
-| Reconcile, diagram absent | **Don't ask, don't add.** Its absence is a prior decision. Only add it if the user asks for it in this run. |
-| User explicitly requested a diagram | Generate it; skip the ask. |
-
-**Render it after Step 3.2**, appending to the CONTEXT.md already written, so every node and label
-can be checked against the `system.md` just rendered. Like `service-manifest.md`, this is a
-*projection*, not independent authorship: nodes trace to Architecture Map rows, File Index entries,
-or External Dependencies systems; transports and versions trace to Tech Stack, External
-Dependencies, or Events. Invent nothing here that isn't already recorded there.
-
-Constraints live in the template's authoring rules — ≤12 nodes, ≤25 lines, component granularity
-only (`Order Service`, never `OrderController`, since this file stays PM-readable).
+**Never generate it unprompted.** On every run, before deciding whether to offer, add, re-derive,
+or skip it, read [references/system-at-a-glance.md](references/system-at-a-glance.md) — what the
+diagram is, the decision table for each situation, and how to render it (after Step 3.2).
 
 ### Step 3.2 — Render system.md
 
@@ -205,35 +174,14 @@ The manifest is **never independently authored** — it's a mechanical extract o
 you just wrote in Step 3.2, plus git identity. This is what keeps three files in sync instead of
 three sources of truth: system.md is authored/reconciled, the manifest is *derived* from it.
 
-| Manifest field | Source |
-|---|---|
-| `repo.remote` / `repo.branch` | `git remote get-url origin` + current default branch (the one fact not already in system.md) |
-| `publishes.api` | system.md's **API Surface** section, one entry per row |
-| `publishes.events` | system.md's **Events → Outbound (produced)** table |
-| `consumes` (events) | system.md's **Events → Inbound (consumed)** table |
-| `consumes` (calls) | system.md's **External Dependencies** section — reference the target **by service name**, resolved from the system name / base-URL env var; mark `unknown` if it can't be inferred |
-| `owned_domain` | system.md's **Key Domain Models** (condensed to one line) |
-| `constraints` | system.md's **Key Invariants** + any auth/SLA/compliance facts already surfaced there |
-| `docs.*` | fixed paths — `CONTEXT.md`, `system.md`, `.docs/indexing/graphify/LESSONS.md` |
-
-Steps:
-1. Open [templates/service-manifest.md](templates/service-manifest.md)
-2. Copy the fields above straight out of the system.md just rendered — do not re-query tools or
-   re-derive facts already captured there
-3. **Exception — preserve hand-added `consumes` entries.** A dependency reached through a shared
-   library or config (no direct HTTP client to grep) won't show up in system.md. If a prior
-   manifest has such an entry, carry it forward; this is the one place manual authorship survives
-   re-projection
+Before projecting, read [references/manifest-projection.md](references/manifest-projection.md) —
+the field-to-source table, the projection steps (including the one exception: preserve hand-added
+`consumes` entries), maintenance (skip re-projecting if system.md hasn't changed), and the
+manifest's Step 4 checks.
 
 File: `.docs/service-manifest.md` · ≤150 lines · **`type: service-manifest`**. This is the only
 artifact designed to be read *out of repo context* — keep it self-contained; pointers only, never
 inlined schemas.
-
-**Maintenance:** CONTEXT.md and system.md are the two authored/reconciled docs — they're what
-drift over time and what Step 1's reconcile logic applies to. The manifest has no independent
-drift: re-projecting it after any system.md change (same `codebase-indexing` `detect_changes`
-signal that triggers a reconcile) keeps it correct by construction. If system.md hasn't changed,
-skip re-projecting the manifest too.
 
 ### Step 3.4 — Orchestrator node (NOT produced by a per-repo run)
 
@@ -276,35 +224,18 @@ Inline checks — no external linter required:
 **system.md only:**
 - **File Index paths**: every `src/...` glob resolves on disk (`ls`/glob).
 
-**CONTEXT.md's "System at a Glance" (only if present):**
-- Section is **last** in the file; the mermaid block opens `flowchart` and is ≤25 lines with ≤12 nodes.
-- **Every node traces to system.md** — an Architecture Map row, a File Index entry, or an External
-  Dependencies system. Anything outside this repo is marked `(external)`.
-- **Every arrow carries a transport**, and each transport/version appears in system.md's Tech Stack,
-  External Dependencies, or Events. An unlabelled arrow means the section is duplicating Data Flow
-  instead of adding to it — label it or cut it.
-- **No class or method names** — component granularity only, same rule as the rest of this file.
-- Nothing else in the layer references this section; if it can't be made to trace cleanly, **delete
-  it rather than ship a diagram that disagrees with system.md.**
+**CONTEXT.md's "System at a Glance" (only if present):** run the checks under "Self-verify" in
+[references/system-at-a-glance.md](references/system-at-a-glance.md).
 
-**service-manifest.md:**
-- Frontmatter parses as valid YAML; `type: service-manifest`; `service` matches `CONTEXT.md` / `system.md`.
-- `repo.remote` and `repo.branch` are filled (not placeholders).
-- **Every `publishes` entry traces to a row in this run's system.md** (API Surface / Events) — no field invented independently of system.md.
-- `consumes` entries are summaries + pointers — **no inlined schemas or source**; every `consumes[].service` names a target (or is explicitly `unknown`).
-- Hand-added `consumes` entries from a prior manifest (Step 3.3's exception) survived the re-projection.
-- `docs:` pointers resolve on disk (skip `lessons` if graphify was unavailable).
+**service-manifest.md:** run the checks under "Self-verify" in
+[references/manifest-projection.md](references/manifest-projection.md).
 
 **LESSONS.md (if generated):**
 - File exists at `.docs/indexing/graphify/LESSONS.md`
 - Contains god nodes, communities, patterns, decisions sections
 
-**Context dictionary consistency (flag only, don't edit):**
-- If `docs_dictionary_file` exists, check its `## Core Context` rows still point at the artifacts
-  this run actually wrote (`docs_context`, `system_context`, `service_manifest`). That section is
-  owned by `central-workspace` — **never edit it here.** If a row is missing, stale, or points at a
-  path this run didn't produce, report it under `Context dictionary may be stale:` and recommend
-  re-running `central-workspace`.
+**Context dictionary consistency (flag only, don't edit):** if `docs_dictionary_file` exists, run
+the check in [references/context-dictionary-check.md](references/context-dictionary-check.md).
 
 Fix and re-check until all pass. Only then report done.
 

@@ -24,7 +24,7 @@ Use this skill when the user:
 
 It is also invoked by the `implement` skill, once per phase, before that phase's code is written.
 
-**Scope it to one phase or slice, never a whole feature.** Every case needs a confirmed seam — a real public interface — so this skill runs at implementation time, when the seam is being built and can still be changed. Running it against a whole feature plan before any code exists produces cases anchored to imagined interfaces, which is the upfront dumping the Anti-patterns section forbids. A feature plan should carry plain-language *behaviors to cover*; this skill turns one phase's worth of those into seam-anchored cases.
+**Scope it to one phase or slice, never a whole feature.** Every case needs a confirmed seam — a real public interface — so this skill runs at implementation time, when the seam is being built and can still be changed. Running it against a whole feature plan before any code exists produces cases anchored to imagined interfaces, which is the upfront dumping that `references/anti-patterns.md` forbids. A feature plan should carry plain-language *behaviors to cover*; this skill turns one phase's worth of those into seam-anchored cases.
 
 ## Core Principles
 
@@ -73,160 +73,35 @@ Anything else — "the service deserves its own test", "coverage on this class",
 ### Rules that keep the ratio honest
 
 - **One behavior, one level.** A behavior covered by an integration case gets no mirror unit case. Two copies means two maintenance costs, and the unit copy breaks on refactors that changed no behavior.
-- **Stub only true external boundaries** at either level: third-party APIs, payment/email providers, time, randomness. An internal collaborator you own stays real (see Naming Conventions).
+- **Stub only true external boundaries** at either level: third-party APIs, payment/email providers, time, randomness. An internal collaborator you own stays real (see Naming Conventions in `references/dsl-format.md`).
 - **Label every unit case.** Write `// Level: unit — <which trigger, in one clause>`. An unlabelled case is an integration case. No label, no reason, no unit case.
 - **A phase whose cases are mostly unit is a structure signal, not a testing choice.** It usually means the outer seam is not reachable in a test harness. Surface that as a design gap to `implement` (its Step 4.1) rather than working around it with mocks.
 
 ## Test Case Structure
 
-```javascript
-// 1. Test Case Name Here
-// Seam: <the public interface this case exercises, e.g. POST /api/checkout, CheckoutService.checkout()>
-// Level: unit — <trigger>   ← only on a unit case; omit it and the case is integration
-
-// setupFunction
-// anotherSetupFunction
-//
-// actionThatTriggersLogic
-//
-// expectationFunction
-// anotherExpectationFunction
-```
-
-### Structure Rules:
-- **First line**: Test case name with number
-- **Seam line**: The public interface under test — confirmed with the user before the case is written (see Workflow Step 2)
-- **Level line**: Present **only** on a unit case, naming the trigger that justifies it. Absent means integration, which is the default.
-- **Setup phase**: Functions that arrange test state (no blank line between them)
-- **Blank line**: Separates setup from action
-- **Action phase**: Function(s) that trigger the behavior under test
-- **Blank line**: Separates action from assertions
-- **Assertion phase**: Functions that verify expected outcomes (no blank line between them)
+Before writing the first case, read `references/dsl-format.md` → **Test Case Structure** for the exact comment syntax and its structure rules (name line, Seam line, Level line, setup / action / assertion phases separated by blank lines).
 
 ## Worked Example
 
-One outer seam — `POST /api/checkout` — carries every integration case for the phase.
-
-```javascript
-// 1. User can checkout with a valid cart
-// Seam: POST /api/checkout
-
-// userIsLoggedIn
-// cartHasItems([{ price: 10 }, { price: 5 }])
-// regionTaxRateIs('DE', 0.19)
-//
-// userSubmitsCheckout()
-//
-// expectOrderConfirmed()
-// expectOrderTotalEquals(17.85)
-
-// 2. Checkout fails when payment is declined
-// Seam: POST /api/checkout
-
-// userIsLoggedIn
-// cartHasItems([{ price: 20 }])
-// paymentWillBeDeclined()
-//
-// userSubmitsCheckout()
-//
-// expectCheckoutFailed()
-// expectOrderNotCreated()
-
-// 3. Checkout is blocked for unauthenticated users
-// Seam: POST /api/checkout
-
-// userIsLoggedOut
-// cartHasItems([{ price: 10 }])
-//
-// userSubmitsCheckout()
-//
-// expectResponseStatus(401)
-// expectOrderNotCreated()
-
-// 4. Tax is 0 for a zero-rated region with a business buyer
-// Seam: calculateTax()
-// Level: unit — combinatorics; 14 region × buyer-type combinations, case 1 covers the wiring
-
-// buyerIsBusinessIn('EU-ZERO-RATED')
-//
-// calculateTax({ subtotal: 100 })
-//
-// expectTaxEquals(0)
-```
-
-Split: 3 integration, 1 unit. Case 1 proves the route wires tax into the order total (15 + 19% = 17.85), so the remaining 13 region/buyer combinations do not need 13 slow route cases — they belong at `calculateTax()`, and case 4 is the first of them.
-
-Note case 1: the expectation asserts a concrete literal (`17.85`), not a recomputation of subtotal × rate — see Anti-patterns below.
+Before writing the first case, read `references/worked-example.md` for a full phase of cases at one outer seam (`POST /api/checkout`): 3 integration cases, 1 unit case, and the reasoning behind the split.
 
 ## One Case, One Behavior
 
-A case may call **multiple assertion functions** as long as they all verify **one behavior**. Case 1 above does this correctly: `expectOrderConfirmed()` and `expectOrderTotalEquals(17.85)` are two facts about the same outcome — the checkout succeeded, with the right total. That's one logical assertion, expressed as two calls.
+A case may call **multiple assertion functions** as long as they all verify **one behavior**. Case 1 of the worked example (`references/worked-example.md`) does this correctly: `expectOrderConfirmed()` and `expectOrderTotalEquals(17.85)` are two facts about the same outcome — the checkout succeeded, with the right total. That's one logical assertion, expressed as two calls.
 
-Two assertions verifying **two different behaviors** means two cases, not one:
+Two assertions verifying **two different behaviors** means two cases, not one.
 
-```javascript
-// BAD — one case asserting two unrelated behaviors
-// 1. User can checkout with a valid cart
-
-// userIsLoggedIn
-// cartHasItems([{ price: 10 }])
-//
-// userSubmitsCheckout()
-//
-// expectOrderConfirmed()
-// expectConfirmationEmailSent()   // a second behavior smuggled into case 1
-```
-
-```javascript
-// GOOD — split into two cases, each independently implementable
-// 1. User can checkout with a valid cart
-
-// userIsLoggedIn
-// cartHasItems([{ price: 10 }])
-//
-// userSubmitsCheckout()
-//
-// expectOrderConfirmed()
-
-// 2. Checkout sends a confirmation email
-
-// userIsLoggedIn
-// cartHasItems([{ price: 10 }])
-//
-// userSubmitsCheckout()
-//
-// expectConfirmationEmailSent()
-```
+For a BAD case asserting two behaviors and the GOOD split into two cases, read `references/worked-example.md` → **One Case, One Behavior — BAD and GOOD** the first time a case carries more than one assertion.
 
 Ask: "is this a second fact about the same outcome, or a second outcome?" If the second assertion could fail for a reason unrelated to the first, split the case.
 
 ## Anti-patterns
 
-- **Implementation-coupled assertions** — naming an assertion after an internal call or mock instead of an observable outcome (`expectPaymentServiceCalledWith`, not `expectOrderConfirmed`). The tell: the assertion would need to change on a refactor even though behavior didn't. Assert only through the seam declared for the case.
-- **Tautological expectations** — the expected value restates how the code computes it (`expectOrderTotalEquals(subtotal * (1 + rate))`) instead of a concrete, independently-known literal (`expectOrderTotalEquals(17.85)`). A tautological expectation passes by construction and can never disagree with the code.
-- **Side-channel verification** — bypassing *your own* public interface to inspect *your own* internal state, e.g. querying the database directly instead of calling `getOrder()` (`expectRow('orders', { id })` instead of `expectOrderRetrievable(id)`). The tell: the assertion reaches around the seam instead of through it.
-  - **Not the same as an external-system effect.** Verifying that *another* system was affected — `expectOrderInSage`, `expectCustomerBecamePartnerInExigo` — is a legitimate observable outcome for an acceptance test; that external system's state *is* the behavior being promised. The distinction is whose internals you're peeking at: yours (forbidden) vs. a downstream system's (the point of the test).
-- **Private-surface cases** — a case whose seam is a private, protected, or internal function (`_calculateTax`, `#validate`, an unexported helper). It pins the case to an implementation detail that is free to change, so it breaks on refactors that changed no behavior. Test through the public method that calls it; if nothing public reaches it, report that instead.
-- **Pyramid padding** — a unit case written because a class exists rather than because a behavior needs it: one test file per source file, a test per public method, "coverage on the new service", or a unit copy of a promise an integration case already covers. The tell: no trigger from **Seam and Level** applies. Delete it and keep the integration case. Its worst form stubs three internal collaborators to make the subject reachable — that is not isolation, it is a copy of the wiring, and it passes even when the real wiring is broken.
-- **Edge-case sprawl** — a dozen boundary cases before the main behavior is proven, or one case per value in a range. Cover the promise first; keep only edges the code branches on, and record the rest as known-uncovered.
-- **Upfront dumping** — writing every conceivable case in one giant pass with no build order. Sequence cases so the first is independently implementable before the next is written; each case is a tracer bullet, not part of a bulk spec.
-- **Mechanism-named cases** — a case name that describes HOW instead of WHAT (`"Checkout calls paymentService.process"` instead of `"User can checkout with a valid cart"`). The case name is a capability statement — read it without the body and it should still describe a promise the system keeps, not a step it performs internally.
+Before presenting cases for confirmation (Workflow Step 6), read `references/anti-patterns.md` and check every case against it.
 
 ## Naming Conventions
 
-### Setup Functions (Arrange)
-- Describe state being created: `userIsLoggedIn`, `cartHasThreeItems`, `databaseIsEmpty`
-- Use present tense verbs: `createUser`, `seedDatabase`, `mockExternalAPI`
-- **Mock only true external boundaries** — third-party APIs, payment/email providers, time, randomness. Never design a setup function that mocks an internal collaborator or module you own (e.g. `mockOrderValidator` is a red flag) — that bakes implementation-coupling into the case before any code exists.
-
-### Action Functions (Act)
-- Describe the event/action: `userClicksCheckout`, `orderIsSubmitted`, `apiReceivesRequest`
-- Use active voice: `submitForm`, `sendRequest`, `processPayment`
-
-### Assertion Functions (Assert)
-- Start with `expect`: `expectOrderProcessed`, `expectUserRedirected`, `expectEmailSent`
-- Be specific: `expectOrderInSage`, `expectCustomerBecamePartnerInExigo`
-- Include negative cases: `expectNoEmailSent`, `expectOrderNotCreated`
+Before naming any setup, action, or assertion function (Workflow Steps 4 and 5), read the naming rules in `references/dsl-format.md` → **Naming Conventions**.
 
 ## Coverage Checklist
 

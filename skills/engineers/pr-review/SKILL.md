@@ -120,75 +120,11 @@ If the user says no, skip to Phase 3 and say in the report that Phase 2 was skip
 
 ### Evaluate
 
-Check each item. Skip the ones the PR does not touch.
-
-- **Ownership layer.** Does each decision live in the component that owns it? Flag
-  code that overrides an upstream decider (for example a regex that overrides an
-  LLM planner's answer).
-- **Hardcoded heuristics** (regex, keyword lists, markers):
-  - coverage gaps: other phrasings, other languages;
-  - false positives, and what a wrong match costs downstream;
-  - whether it overrides or only backs up a smarter component;
-  - whether eval data shows it is needed.
-- **Hardcoded values** (constants, limits, thresholds, floors, weights, string
-  literals):
-  - whether the value is tuned on one eval set;
-  - whether it bypasses a scoring or decision step (a floor that skips a filter);
-  - whether it belongs in config or a shared constant, and whether two places
-    hold two copies of it;
-  - where it is configured today, and why this number and not a near one
-    (6400, not 6000 or 6200);
-  - whether it ties the code to one model, store or region when that choice is
-    already managed elsewhere (a token budget written for one model).
-- **Code pattern.**
-  - Reuses existing helpers and the codebase's patterns (name the pattern it
-    follows or breaks). Prefer the pattern the surrounding code already uses over
-    the one you would choose.
-  - Follows the repo's linter and style config from Phase 1.
-  - No second implementation of a concept that exists (two resolvers, two
-    filters, two warning sets).
-  - No module-level mutable state; no logic duplicated across branches; a new
-    case is added in one place.
-  - Pure logic kept apart from I/O; functions small enough to test.
-- **Per-file need.** For each changed file, say why the PR needs it. Flag:
-  - files the fix does not need: docs, scripts, `CLAUDE.md`, unrelated
-    refactors;
-  - test files changed when the behavior they test did not change;
-  - a new file or module that an existing one should hold.
-- **Feature flags.** A new flag reuses the codebase's flag mechanism, is read in
-  one place inside the module that owns the behavior, and defaults to off. Flag a
-  second flag helper, or a flag value threaded through callers that do not use it.
-- **Contracts.** Changes to API responses, DTOs, events or stream payloads:
-  which consumers break, whether the change sits in the folder that owns the
-  contract (for example the module's own DTO, or the stream's folder), and
-  whether the service manifest needs an update.
-- **Prompts.** For a changed prompt, give a table of size before and after, in
-  characters and in tokens against the model's budget. Say what the new text
-  pushes out. Prompt examples must not reuse test or dataset lines.
-- **Generic.** Works for other languages, stores, schema shapes and phrasings, or
-  the PR states the limit. Run the code on one input outside the PR's tests to
-  check.
-- **Security.** Authentication and authorization checks on sensitive actions,
-  input validation and injection surfaces, secrets or credentials in the diff,
-  and data exposed in logs or API responses.
-- **Performance.** Inefficient algorithms, nested loops over large inputs, N+1
-  queries, unbounded result sets, and repeated work that could be hoisted or
-  cached. State the concrete cost ("one query per row, over an unbounded list"),
-  not a general worry.
-- **Failure modes.** For each new external call (store, model, network): what
-  happens on timeout or error, and whether one failure takes down sibling calls
-  in the same `gather`. Give the timeout and retry values and check them against
-  the caller's latency budget. Flag errors that are caught and silently dropped.
-- **Scope.** One concern per PR. Flag a PR that bundles changes that can merge
-  on their own.
-- **Stack.** Dependency PRs not yet in the base branch, their open findings, and
-  the landing order.
-- **Time handling.** Dates resolved on the user's local calendar, not UTC; clocks
-  tz-aware.
-- **Hidden defaults.** A missing value silently becoming a real value (a missing
-  field parsed as a default enum member), which stops callers from telling "not
-  given" from "given".
-- **Tests.** Positive and negative case for every new rule. Tests stay simple.
+Check each item in [`references/evaluate.md`](references/evaluate.md) — ownership
+layer, hardcoded heuristics and values, code pattern, per-file need, feature flags,
+contracts, prompts, genericity, security, performance, failure modes, scope, stack,
+time handling, hidden defaults, tests. Skip the ones the PR does not touch. Read
+the file before evaluating; each item lists what to look for.
 
 ### Specialist passes
 
@@ -318,47 +254,10 @@ post nothing.
 Run only after the user says to post or approve ("post it", "comment it", "go",
 "approve it", "review and comment").
 
-1. Write the payloads into a script in a new `/tmp` directory, and run it with
-   `python3 -I`. Do not paste bodies into shell quoting — the LaTeX severity is
-   full of `$`.
-2. Find what an earlier run already posted, so a re-run never duplicates. Match
-   comments by your own account, not by a marker in the text.
-   - Own account — GitHub: `gh api user --jq .login`. Bitbucket:
-     `GET /2.0/user` → `account_id`.
-   - Existing comments — GitHub has two endpoints, and both need checking:
-     `repos/$OWNER/$REPO/pulls/$ID/comments` (inline) and
-     `repos/$OWNER/$REPO/issues/$ID/comments` (summary). Bitbucket has one:
-     `/2.0/repositories/$WS/$SLUG/pullrequests/$ID/comments` (inline ones carry
-     `inline.path`). Fetch every page.
-   - Keep your own comments. Key inline ones as `path:line`. GitHub returns
-     `line` as null once a later commit makes the comment outdated, so fall back
-     to `original_line`; on Bitbucket fall back from `inline.to` to `inline.from`.
-   - The summary is your own top-level comment that starts with `## PR review`.
-3. Post the inline comments first, so the summary knows which findings failed to
-   anchor:
-   - Skip a finding whose `path:line` already has one of your comments. Do not
-     rewrite it; the original is tied to the commit where the finding was found.
-   - Bitbucket: `POST /2.0/repositories/$WS/$SLUG/pullrequests/$ID/comments` with
-     `{"content": {"raw": ...}, "inline": {"path": ..., "to": LINE}}`.
-   - GitHub: `gh api repos/$OWNER/$REPO/pulls/$ID/comments` with `commit_id` (the
-     head commit), `path`, `line`, `side: RIGHT`. For a range, add `start_line`
-     and `start_side: RIGHT`.
-   - If an anchor is rejected (the line is outside the diff, HTTP 422 on GitHub),
-     list that finding in the summary with a `file:line` prefix.
-4. Post the summary last. If an earlier summary exists, update it in place rather
-   than posting a second one — a stale summary reads as current:
-   - GitHub: `PATCH repos/$OWNER/$REPO/issues/comments/$CID` (no PR number in the
-     path). New: `POST repos/$OWNER/$REPO/issues/$ID/comments`.
-   - Bitbucket: `PUT /2.0/repositories/$WS/$SLUG/pullrequests/$ID/comments/$CID`.
-     New: `POST .../pullrequests/$ID/comments`.
-5. Approve only when the user asked for it, after the comments:
-   - Bitbucket: `POST .../pullrequests/$ID/approve` with no body and no
-     `Content-Type` header. A JSON content type with an empty body returns 400.
-   - GitHub: `gh pr review "$ID" --approve`, or `--request-changes --body ...`.
-6. Check that every new comment returns HTTP 201, every update HTTP 200, and the
-   approval returns `"approved": true`. Report the comment links, the number
-   skipped as already posted, and any failure. Show the full Phase 4 report in
-   chat as well; the PR summary carries the verdict only.
+Follow [`references/posting.md`](references/posting.md) step by step: write the
+payloads to a script, find what an earlier run already posted (by your own
+account, never by a marker), post inline comments before the summary, update an
+existing summary in place, approve only if asked, and check every response code.
 
 ## Phase 7 — Re-review (on request)
 

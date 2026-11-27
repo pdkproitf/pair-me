@@ -49,7 +49,7 @@ Every skill, command, and agent reads from this one file. Change it once — eve
 ## The Result
 
 After running `/central-workspace`, your project looks like this. The workspace file's location
-depends on the detected tool — this example is Claude Code; see [Reference: Tool Detection](SKILL.md#reference-tool-detection-and-file-locations) in `SKILL.md` for every tool's paths:
+depends on the detected tool — this example is Claude Code; see [Reference: Tool Detection](references/tool-locations.md) for every tool's paths:
 
 ```
 your-project/
