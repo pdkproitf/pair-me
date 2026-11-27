@@ -101,7 +101,7 @@ This automatically detects your AI tool (Claude Code, Cursor, Windsurf, etc.) an
 npx skills add pdkproitf/skills@central-workspace --global
 ```
 
-See [migration guide](../../MIGRATION.md) if upgrading from the old `install.sh` method.
+See [migration guide](../../../MIGRATION.md) if upgrading from the old `install.sh` method.
 
 ---
 

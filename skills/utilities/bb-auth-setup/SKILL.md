@@ -148,7 +148,6 @@ echo $BITBUCKET_AUTH | cut -d: -f1  # Should show your email
 ## Related Documentation
 
 - Your team's internal wiki page on Bitbucket API token setup, if one exists
-- [GLOBAL: GIT_CONVENTIONS.md](../../knowledge/GIT_CONVENTIONS.md#creating-pull-requests)
 
 ## Implementation Notes
 
