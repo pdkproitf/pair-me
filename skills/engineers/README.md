@@ -356,6 +356,18 @@ npx skills add pdkproitf/skills@html-explainer
 
 ---
 
+### [pr-newsletter](pr-newsletter/)
+
+> A digest of the PRs created or merged across your projects in a time window.
+
+Fetches PRs from every local repo (Bitbucket and GitHub), reads each one, and writes a TL;DR plus a body grouped by project then feature (or by feature or author), with an author roll-up. Can be scheduled daily.
+
+```bash
+npx skills add pdkproitf/skills@pr-newsletter
+```
+
+---
+
 ## Install skills
 
 Install all skills at once:
