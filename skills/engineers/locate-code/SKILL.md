@@ -20,7 +20,7 @@ Use this skill when the user:
 - needs a quick location lookup, not an explanation of how the code works
 
 ## Variables
-topic: $ARGUMENTS
+topic: the feature, topic, or concept the user asked to locate
 
 ## Steps
 

@@ -20,7 +20,7 @@ Use this skill when the user:
 - asks to "explain this component" or "walk me through this implementation"
 
 ## Variables
-target: $ARGUMENTS — file path, class name, or feature name
+target: what the user asked to analyze — a file path, class name, or feature name
 
 ## Steps
 

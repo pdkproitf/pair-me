@@ -20,7 +20,7 @@ Use this skill when the user:
 - asks to find similar implementations already in the codebase
 
 ## Variables
-topic: $ARGUMENTS — feature, pattern, or concept to find examples of
+topic: the feature, pattern, or concept to find examples of
 
 ## Steps
 

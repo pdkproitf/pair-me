@@ -3,7 +3,7 @@ name: feature
 description: Feature & chore planning — research codebase, design options, write a structured spec/implementation plan to the project specs directory
 metadata:
   phase: "plan"
-  input: "[adw_id] <prompt> — adw_id is optional; prompt is a plain-language description of the feature"
+  input: "[adw_id] {prompt} — adw_id is optional; prompt is a plain-language description of the feature"
   output: "path to the written spec file in specs_dir"
   dependencies: "onboard-project, design-patterns"
 ---

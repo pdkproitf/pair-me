@@ -76,7 +76,7 @@ Rules:
 
 ## Step 3b — Load plan (specs per group)
 
-Find the specs that could be loaded to work on each group. Use the project's `specs_dir` from `.claude/workspace.md` [`.docs/specs`]. Skip this step if no project or `specs_dir` is known, and say so in the digest.
+Find the specs that could be loaded to work on each group. Use the project's `specs_dir` from the workspace config [`.docs/specs`]. Skip this step if no project or `specs_dir` is known, and say so in the digest.
 
 - **Covered** — a spec whose file name or text names the ticket key (`grep -l "{key}" {specs_dir}/*.md`).
 - **Related** — a spec whose H1 title matches the group's mechanism but names none of its keys. List it as context, not as coverage.

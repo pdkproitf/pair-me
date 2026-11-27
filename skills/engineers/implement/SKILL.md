@@ -22,7 +22,7 @@ Use this skill when the user:
 
 ## Variables
 
-spec_file: $ARGUMENTS — path to the spec (e.g. `docs/specs/feature-to-bootstrap-package.md`)
+spec_file: the spec path the user gave (e.g. `docs/specs/feature-to-bootstrap-package.md`)
 
 ---
 

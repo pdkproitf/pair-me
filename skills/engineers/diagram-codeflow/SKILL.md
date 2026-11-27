@@ -4,7 +4,7 @@ description: Diagram a code flow as a Mermaid diagram — asks code focus (line-
 metadata:
   phase: "documentation"
   input: "a code flow to diagram, or an existing diagram file to update against current source; plus the focus (code or flow)"
-  output: "one file per diagram at docs_dir/diagrams/<name>.md — the diagram in a single ```mermaid fence (parse-clean Mermaid, %% provenance header, nothing else) followed by per-step explanation, term glossary, omissions"
+  output: "one file per diagram at docs_dir/diagrams/{name}.md — the diagram in a single ```mermaid fence (parse-clean Mermaid, %% provenance header, nothing else) followed by per-step explanation, term glossary, omissions"
 ---
 
 # Code Flow Diagram (Mermaid)
