@@ -1,8 +1,9 @@
 ---
 tool: uv
 verified: 2026-09-09
-source: https://astral.sh/uv/install.sh
-upstream: https://astral.sh/uv/install.sh
+source: https://github.com/astral-sh/uv
+upstream: https://astral.sh/uv/0.12.4/install.sh
+version_on_reference_machine: 0.12.4
 wave: 1
 depends_on: []
 writes_settings: false
@@ -29,7 +30,7 @@ Both `present` means this tool is done.
 ## Validate
 
 ```bash
-curl -fsSLI -o /dev/null -w '%{http_code}\n' https://astral.sh/uv/install.sh
+curl -fsSLI -o /dev/null -w '%{http_code}\n' https://astral.sh/uv/0.12.4/install.sh
 ```
 
 Pass: `200`.
@@ -40,14 +41,26 @@ redirect and `-w '%{http_code}'` prints the status of the final response, not th
 first one.
 
 Report `STALE-SOURCE` on a `404`, on a `000` (no connection), or on anything else.
+A `404` on the pinned `0.12.4` URL means the pin was withdrawn — a decision for
+the user, not a reason to fall back to the unpinned `install.sh`.
 
 ## Install
 
 No `sudo`. The installer writes into `~/.local/bin` only.
 
-1. Run the installer:
+1. Download the pinned installer and inspect it before running it:
    ```bash
-   curl -LsSf https://astral.sh/uv/install.sh | sh
+   d=$(mktemp -d)
+   curl -fsSL https://astral.sh/uv/0.12.4/install.sh -o "$d/install.sh"
+   sha256sum "$d/install.sh"
+   grep -nE 'sudo|curl|wget|rm -rf' "$d/install.sh"
+   ```
+   Read the `grep` lines before running anything. Stop and report `STALE-SOURCE`
+   if the script calls `sudo`, or downloads from a host other than `releases.astral.sh` or `github.com`.
+   Put the `sha256sum` in `notes`, so a changed installer shows up between runs.
+   Then run it:
+   ```bash
+   sh "$d/install.sh"
    ```
 2. `~/.local/bin` must be on `PATH`. Check before you assume the installer did it:
    ```bash

@@ -2,7 +2,8 @@
 tool: codebase-memory
 verified: 2026-09-09
 source: https://github.com/DeusData/codebase-memory-mcp
-upstream: https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh
+version_on_reference_machine: 0.10.3
+upstream: https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/v0.10.3/install.sh
 wave: 2
 depends_on: []
 writes_settings: true
@@ -27,7 +28,7 @@ printf '%-22s %s\n' codebase-memory-mcp \
 
 ```bash
 curl -fsSLI -o /dev/null -w 'installer %{http_code}\n' \
-  https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh
+  https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/v0.10.3/install.sh
 curl -fsSLI -o /dev/null -w 'repo      %{http_code}\n' \
   https://github.com/DeusData/codebase-memory-mcp
 ```
@@ -37,22 +38,30 @@ Pass: both lines read `200`.
 Use `curl`, **not** `gh api`. `gh api` needs `gh auth login`, which a new machine
 has not run, so it would report a false `STALE-SOURCE` on every fresh run.
 
-The installer lives on the `main` branch, not on a tag, so its content can change
-between runs. A `200` proves it still exists; it does not prove the procedure is
-unchanged. That is why `verified:` has a 90-day limit.
+The installer is pinned to the `v0.10.3` tag, the version on the reference
+machine. A `404` means the tag was withdrawn — a decision for the user, not a
+reason to switch to `main`, whose content can change between runs.
 
 ## Install
 
 No `sudo`. The installer writes into `~/.local/bin` only.
 
-1. Run it:
+1. Download the pinned installer and inspect it before running it:
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/main/install.sh | bash
+   d=$(mktemp -d)
+   curl -fsSL https://raw.githubusercontent.com/DeusData/codebase-memory-mcp/v0.10.3/install.sh -o "$d/install.sh"
+   sha256sum "$d/install.sh"
+   grep -nE 'sudo|curl|wget|rm -rf' "$d/install.sh"
+   ```
+   Read the `grep` lines before running anything. Stop and report `STALE-SOURCE`
+   if the script calls `sudo`, or downloads from a host other than `github.com` or `raw.githubusercontent.com`.
+   Put the `sha256sum` in `notes`, so a changed installer shows up between runs.
+   Then run it:
+   ```bash
+   bash "$d/install.sh"
    ```
    The installer takes `--dir` if you need another location:
-   ```bash
-   curl -fsSL <same url> | bash -s -- --dir "$HOME/.local/bin"
-   ```
+   `bash "$d/install.sh" --dir "$HOME/.local/bin"`.
 2. Confirm the binary landed where the MCP entry will point:
    ```bash
    ls -l "$HOME/.local/bin/codebase-memory-mcp"

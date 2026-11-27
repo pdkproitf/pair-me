@@ -15,14 +15,14 @@ no mapping table to keep in step.
 
 | Tool | Gives you | Wave | Needs |
 | --- | --- | --- | --- |
-| `system-packages` | `git`, `rg`, `gh`, `docker`, `python3` | 1 | — |
+| `system-packages` | `git`, `rg`, `gh`, `docker`, `python3`, `secret-tool` | 1 | — |
 | `uv` | `uv`, `uvx` — the Python tool runner | 1 | — |
 | `node` | `nvm` and one Node version | 1 | — |
 | `cloud-cli` | `aws`, `kubectl` | 1 | — |
 | `hooks` | the 4 scripts in `~/.claude/hooks/` | 2 | `system-packages` |
 | `codebase-memory` | the `codebase-memory-mcp` binary | 2 | — |
 | `caveman` | the caveman plugin and `~/.caveman/` | 2 | `node` |
-| `statusline` | `cship` status line renderer, `~/.config/cship.toml`, and `~/.claude/statusline.sh` | 2 | — |
+| `statusline` | `cship` status line renderer, `~/.config/cship.toml`, and `~/.claude/statusline.sh` | 2 | `system-packages` |
 | `agents` | the 6 files in `~/.claude/agents/` | 2 | — |
 | `skills` | the directories in `~/.claude/skills/` | 2 | — |
 | `claude-settings` | the `~/.claude/settings.json` keys | 3 | every tool above |

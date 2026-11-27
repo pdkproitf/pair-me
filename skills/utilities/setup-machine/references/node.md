@@ -58,9 +58,19 @@ withdrawn, and that is a decision for the user, not a reason to switch to
 
 No `sudo`.
 
-1. Run the pinned installer:
+1. Download the pinned installer and inspect it before running it:
    ```bash
-   curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.6/install.sh | bash
+   d=$(mktemp -d)
+   curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.6/install.sh -o "$d/install.sh"
+   sha256sum "$d/install.sh"
+   grep -nE 'sudo|curl|wget|rm -rf' "$d/install.sh"
+   ```
+   Read the `grep` lines before running anything. Stop and report `STALE-SOURCE`
+   if the script calls `sudo`, or downloads from a host other than `github.com` / `raw.githubusercontent.com`.
+   Put the `sha256sum` in `notes`, so a changed installer shows up between runs.
+   Then run it:
+   ```bash
+   bash "$d/install.sh"
    ```
 2. `nvm` is a shell function, not a binary. It is not on `PATH`, so every later
    command must source it first:

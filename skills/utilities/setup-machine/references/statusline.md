@@ -4,7 +4,7 @@ verified: 2026-10-26
 source: https://github.com/stephenleo/cship
 upstream: https://cship.dev/install.sh
 wave: 2
-depends_on: []
+depends_on: [system-packages]
 writes_settings: true
 ---
 
@@ -33,11 +33,34 @@ Pass: `upstream OK`.
 
 ## Install
 
-No `sudo`.
+No `sudo`, as long as `secret-tool` is present. On Linux the installer runs
+`sudo apt-get install -y libsecret-tools` when `secret-tool` is missing;
+`system-packages` installs it first so that branch is skipped. Check before you
+run it:
 
 ```bash
-curl -fsSL https://cship.dev/install.sh | bash -s -- --yes
+command -v secret-tool || echo "secret-tool MISSING — run system-packages first"
 ```
+
+The installer is not pinned: it always downloads the latest `cship` release
+binary. The reference machine runs `cship` `1.8.1`; report the installed version
+in `notes`.
+
+1. Download the installer and inspect it before running it:
+   ```bash
+   d=$(mktemp -d)
+   curl -fsSL https://cship.dev/install.sh -o "$d/install.sh"
+   sha256sum "$d/install.sh"
+   grep -nE 'sudo|curl|wget|rm -rf' "$d/install.sh"
+   ```
+   Read the `grep` lines before running anything. Stop and report `STALE-SOURCE`
+   if the script calls `sudo` anywhere except its `libsecret-tools` step, or
+   downloads from a host other than `cship.dev` or `github.com` (release assets).
+   Put the `sha256sum` in `notes`, so a changed installer shows up between runs.
+   Then run it:
+   ```bash
+   bash "$d/install.sh" --yes
+   ```
 
 The installer places the binary at `~/.local/bin/cship`, creates a starter
 config at `~/.config/cship.toml`, and wires `statusLine` into
