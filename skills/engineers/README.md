@@ -368,6 +368,18 @@ npx skills add pdkproitf/skills@pr-newsletter
 
 ---
 
+### [ticket-newsletter](ticket-newsletter/)
+
+> Group Jira tickets by shared root cause, so one change can fix a whole group.
+
+Reads a Jira filter or JQL query, groups tickets by mechanism, links each group to the specs that cover it, and writes a TL;DR, status roll-up, and suggested fix order. Can be scheduled daily.
+
+```bash
+npx skills add pdkproitf/skills@ticket-newsletter
+```
+
+---
+
 ## Install skills
 
 Install all skills at once:
