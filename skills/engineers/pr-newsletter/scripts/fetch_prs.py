@@ -18,12 +18,14 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
 
 DESC_LIMIT = 3000
-BB_API = "https://api.bitbucket.org/2.0/repositories"
+BB_HOST = "https://api.bitbucket.org/"
+BB_API = BB_HOST + "2.0/repositories"
 
 
 def parse_since(value, now):
@@ -73,6 +75,10 @@ def ts(value):
 
 
 def bb_get(url, auth):
+    # The token goes only to the Bitbucket API, over HTTPS. Pagination follows
+    # "next" links from the response, so check every URL, not only the first.
+    if not url.startswith(BB_HOST):
+        raise RuntimeError(f"refusing non-Bitbucket URL: {url[:80]}")
     req = urllib.request.Request(url, headers={"Authorization": "Basic " + auth})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.load(resp)
@@ -143,7 +149,7 @@ def main():
     ap.add_argument("--until")
     ap.add_argument("--projects", default="")
     ap.add_argument("--root", default=os.path.expanduser("~/projects"))
-    ap.add_argument("--out", default="/tmp/pr-newsletter.json")
+    ap.add_argument("--out", help="output JSON path [a new private temp directory]")
     args = ap.parse_args()
 
     now = dt.datetime.now(dt.timezone.utc)
@@ -175,6 +181,8 @@ def main():
         status = entry["error"] or f'{len(entry["prs"])} PRs'
         print(f'{entry["repo"]} ({",".join(local)}): {status}')
 
+    if not args.out:
+        args.out = os.path.join(tempfile.mkdtemp(prefix="pr-newsletter-"), "prs.json")
     with open(args.out, "w") as f:
         json.dump(result, f, indent=1)
     print(f"window {start.date()}..{end.date()} -> {args.out}")

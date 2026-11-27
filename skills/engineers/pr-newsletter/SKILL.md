@@ -31,7 +31,7 @@ Run with the Bitbucket token loaded from the shell profile. Never print the toke
 
 ```bash
 source ~/.shell/bitbucket-auth >/dev/null 2>&1; python3 -I ~/.claude/skills/pr-newsletter/scripts/fetch_prs.py \
-  --since 7d [--until 2026-11-11] [--projects my-api,my-web] --out /tmp/pr-newsletter.json
+  --since 7d [--until 2026-11-11] [--projects my-api,my-web] [--out FILE]
 ```
 
 The script:
@@ -48,7 +48,7 @@ Failure handling — report per repo, do not stop:
 
 ## Step 2 — Understand
 
-Read `/tmp/pr-newsletter.json` with a short Python script; print `title`, `state`, `author`, `description`, `files` per PR. If output is large, read the saved file in chunks — do not skip PRs.
+The last line of the fetch output gives the JSON path (a new private temp directory unless `--out` was given). Read it with a short Python script; print `title`, `state`, `author`, `description`, `files` per PR. If output is large, read the saved file in chunks — do not skip PRs.
 
 - Base each summary on the description. When it is empty, use `files`; for merged PRs, `git log origin/main --grep` in the local clone can add the merge message.
 - Do not read full diffs unless the user asks.
