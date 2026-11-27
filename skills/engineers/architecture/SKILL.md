@@ -144,9 +144,9 @@ multi-repo-ready.
 1. Open [templates/context.md](templates/context.md)
 2. Fill Service Purpose (what this service does, what domain it owns)
 3. Fill Owned Domain (what data/responsibility does it own)
-4. Fill User Journeys from Step 2c facts (endpoint groups + listener classes + tests)
+4. Fill User Journeys from Step 2b facts (endpoint groups + listener classes + tests)
 5. Fill Domain Concepts (business entities from graphify god nodes)
-6. Fill Owned Capabilities from Step 2c
+6. Fill Owned Capabilities from Step 2b
 7. Decide on the optional **System at a Glance** diagram (see below)
 
 File: `.docs/CONTEXT.md` · ≤150 lines, ≤175 with the diagram · **`type: business-context`**.
@@ -160,7 +160,7 @@ diagram is, the decision table for each situation, and how to render it (after S
 ### Step 3.2 — Render system.md
 
 1. Open [templates/system.md](templates/system.md)
-2. Fill all required sections from Step 2c facts (layers, data flow, API surface, etc.)
+2. Fill all required sections from Step 2b facts (layers, data flow, API surface, etc.)
 3. Fill **Patterns in Use** from the `design-patterns` `identify` output — only patterns the
    codebase is organized around, capped at 8 bullets. This section records conventions a
    contributor must match; it is not an assessment, so carry no recommendations into it
