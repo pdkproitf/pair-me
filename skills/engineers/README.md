@@ -332,6 +332,18 @@ npx skills add pdkproitf/skills@reply-pr-comment
 
 ---
 
+### [pr-review](pr-review/)
+
+> Review a PR end to end — what it does, whether it should exist in this form, and what to do with it.
+
+Explains the problem, the reason, and the mechanism; then checks the PR against the current base branch for work already shipped, evaluates the design against the repo's own standards (ownership layer, hardcoded values, per-file need, flags, contracts, security, performance, failure modes, tests), runs six specialist review agents, and gives one verdict and one recommendation. On request it posts inline and summary comments on GitHub or Bitbucket — re-runs update the summary and skip comments already posted. Bundles the six agents from Anthropic's `pr-review-toolkit` (Apache-2.0).
+
+```bash
+npx skills add pdkproitf/skills@pr-review
+```
+
+---
+
 ## Install skills
 
 Install all skills at once:
