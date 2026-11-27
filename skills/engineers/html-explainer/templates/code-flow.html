@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  /* Swiss / minimal documentation style. Fonts: IBM Plex Sans + JetBrains Mono when installed, system fonts otherwise (works offline). */
+  :root {
+    --bg: #ffffff; --fg: #0f172a; --muted: #475569; --line: #e2e8f0; --box: #f8fafc;
+    --old: #eff6ff;   --old-line: #2563eb;   --old-fg: #1d4ed8;
+    --new: #f0fdf4;   --new-line: #16a34a;   --new-fg: #15803d;
+    --store: #fffbeb; --store-line: #d97706; --store-fg: #92400e;
+    --bad: #fef2f2;   --bad-line: #dc2626;   --bad-fg: #b91c1c;
+    --focus: #0f172a;
+    --sans: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #020617; --fg: #f8fafc; --muted: #94a3b8; --line: #334155; --box: #0e1223;
+      --old: #172554;   --old-line: #60a5fa;   --old-fg: #93c5fd;
+      --new: #052e16;   --new-line: #22c55e;   --new-fg: #86efac;
+      --store: #3b2606; --store-line: #fbbf24; --store-fg: #fcd34d;
+      --bad: #450a0a;   --bad-line: #f87171;   --bad-fg: #fca5a5;
+      --focus: #f8fafc;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  main { max-width: 1000px; margin: 0 auto; padding: 56px 24px 96px; counter-reset: section; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; margin: 0 0 12px; }
+  h2 { counter-increment: section; display: flex; align-items: baseline; gap: 14px;
+       font-size: 22px; letter-spacing: -0.01em; font-weight: 600; margin: 64px 0 20px;
+       padding-top: 20px; border-top: 2px solid var(--fg); }
+  h2::before { content: counter(section, decimal-leading-zero); font: 500 13px var(--mono); color: var(--muted); }
+  p.sub { color: var(--muted); font: 13px/1.5 var(--mono); margin: 0 0 8px; }
+  p, li { max-width: 72ch; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  em { color: var(--muted); }
+
+  code { font: 500 0.86em var(--mono); background: var(--box); border: 1px solid var(--line);
+         padding: 1px 6px; border-radius: 4px; word-break: break-word; }
+
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 0 0 24px; }
+  .legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 3px;
+                         margin-right: 8px; vertical-align: -2px; border: 1px solid; border-left-width: 4px; }
+  .legend .l-old::before   { background: var(--old);   border-color: var(--old-line); }
+  .legend .l-new::before   { background: var(--new);   border-color: var(--new-line); }
+  .legend .l-store::before { background: var(--store); border-color: var(--store-line); }
+
+  /* flow */
+  .flow { display: flex; flex-direction: column; align-items: stretch; }
+  .step { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 6px;
+          padding: 12px 16px; background: var(--box); transition: border-color .2s ease, transform .2s ease; }
+  .step:hover { transform: translateX(2px); }
+  .step.old   { background: var(--old);   border-color: var(--old-line); }
+  .step.new   { background: var(--new);   border-color: var(--new-line); }
+  .step.store { background: var(--store); border-color: var(--store-line); }
+  .step .fn { font: 600 14px var(--mono); }
+  .step .where { font: 12px/1.5 var(--mono); color: var(--muted); margin-top: 2px; word-break: break-word; }
+  .step p { margin: 6px 0 0; font-size: 14px; }
+  .step ol { margin: 6px 0 0; font-size: 14px; }
+  .arrow { text-align: center; color: var(--muted); font: 12px/1 var(--mono); padding: 10px 0; letter-spacing: .04em; }
+
+  .parallel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .parallel > div { display: flex; flex-direction: column; min-width: 0; }
+  .lane-title { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em;
+                margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  @media (max-width: 800px) { .parallel { grid-template-columns: 1fr; } main { padding: 32px 16px 64px; } }
+
+  /* callouts */
+  .ex { border: 1px solid var(--line); border-left: 4px solid var(--old-line); background: var(--box);
+        padding: 14px 18px; border-radius: 6px; margin: 14px 0; }
+  .ex.bad  { border-left-color: var(--bad-line); background: var(--bad); }
+  .ex.good { border-left-color: var(--new-line); background: var(--new); }
+  .ex > :first-child { margin-top: 0; } .ex > :last-child { margin-bottom: 0; }
+  ol.trace { padding-left: 24px; } ol.trace li { margin: 8px 0; }
+
+  /* table */
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 640px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+  th { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+       border-bottom: 2px solid var(--fg); }
+  tbody tr { transition: background-color .15s ease; }
+  tbody tr:hover { background: var(--box); }
+
+  .tag { display: inline-block; font: 600 10px/1.6 var(--mono); letter-spacing: .06em; padding: 0 6px;
+         border-radius: 3px; border: 1px solid; margin-left: 6px; vertical-align: 1px; }
+  .tag.new   { color: var(--new-fg);   border-color: var(--new-line); }
+  .tag.old   { color: var(--old-fg);   border-color: var(--old-line); }
+  .tag.store { color: var(--store-fg); border-color: var(--store-line); }
+
+  /* ---- page parts for every page (see SKILL.md "Page rules") ---- */
+  h3 { font-size: 18px; font-weight: 600; margin: 28px 0 10px; }
+  .count { font-weight: 600; margin: 0 0 12px; }
+
+  /* summary: the result first, right below the title */
+  .summary { border: 1px solid var(--line); border-left: 4px solid var(--fg); border-radius: 6px;
+             background: var(--box); padding: 12px 18px; margin: 20px 0 8px; }
+  .summary > b:first-child { display: block; font: 600 11px var(--mono); text-transform: uppercase;
+                             letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+  .summary ul { margin: 0; }
+
+  /* closed boxes: how to read, long detail, one item per box */
+  details { border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; background: var(--bg); }
+  details > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--muted); transition: transform .15s ease; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  details > .body { padding: 0 14px 12px; }
+  details.howto { background: var(--box); font-size: 14px; }
+  details.howto > summary { font: 600 12px var(--mono); color: var(--muted); padding: 7px 12px; }
+  details.howto > .body { padding: 0 12px 10px; }
+  th[title], td[title], .tip { cursor: help; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+
+  /* groups: related facts under one title, side by side */
+  .grps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+  .grp { border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; background: var(--box); }
+  .grp-t { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 6px; }
+  .grp ul { margin: 0; padding-left: 18px; font-size: 14px; }
+
+  /* fact chips and badges */
+  .facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; padding: 0; list-style: none; }
+  .fact { font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; background: var(--box); }
+  .fact b { color: var(--muted); font-weight: 500; margin-right: 4px; }
+  .bd { display: inline-block; font: 600 12px/1.6 var(--sans); padding: 0 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .bd.ok   { color: var(--new-fg);   background: var(--new);   border-color: var(--new-line); }
+  .bd.bad  { color: var(--bad-fg);   background: var(--bad);   border-color: var(--bad-line); }
+  .bd.warn { color: var(--store-fg); background: var(--store); border-color: var(--store-line); }
+  .bd.info { color: var(--old-fg);   background: var(--old);   border-color: var(--old-line); }
+  .bd.none { color: var(--muted);    background: var(--box);   border-color: var(--line); }
+  .cnt { display: inline-block; min-width: 20px; padding: 0 7px; margin-left: 6px; border-radius: 999px;
+         background: var(--box); border: 1px solid var(--line); color: var(--muted); font: 600 12px/1.6 var(--sans); text-align: center; }
+
+  /* evidence block: one fixed shape for every case */
+  dl.ev { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0;
+          border: 1px solid var(--line); border-left: 4px solid var(--bad-line); border-radius: 6px; padding: 10px 14px; background: var(--box); font-size: 14px; }
+  dl.ev.good { border-left-color: var(--new-line); }
+  dl.ev dt { font: 600 11px/2 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  dl.ev dd { margin: 0; }
+
+  /* progress: steps done / now / not started */
+  ol.steps { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  ol.steps li { margin: 0; font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  ol.steps li.done { color: var(--new-fg); background: var(--new); border-color: var(--new-line); }
+  ol.steps li.now  { color: var(--old-fg); background: var(--old); border-color: var(--old-line); font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .step, tbody tr { transition: none; }
+    .step:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>{{TITLE}}</h1>
+<p class="sub">{{TICKET}} · branch <code>{{BRANCH}}</code> · head <code>{{SHA}}</code> · line numbers are at that commit</p>
+
+<div class="summary"><b>Summary</b>
+  <ul>
+    <li>{{Result in one line: what the change does, or the review verdict.}}</li>
+    <li>{{The one number or fact that matters most.}}</li>
+  </ul>
+</div>
+<details class="howto"><summary>How to read this page</summary><div class="body"><ul>
+  <li>{{Colours: blue = existing code, green = new, amber = store or external, red = wrong.}}</li>
+  <li>{{The call flow is a diagram. Hover a box for its function and file:line.}}</li>
+</ul></div></details>
+
+<h2>The problem in one story</h2>
+<dl class="ev">
+  <dt>Said</dt><dd>{{what the user said earlier, with real values}}</dd>
+  <dt>Stored</dt><dd>{{what memory or state holds}}</dd>
+  <dt>Now</dt><dd><strong>{{INPUT}}</strong></dd>
+  <dt>Goes wrong</dt><dd>{{why it fails today, in plain words}}</dd>
+</dl>
+
+<h2>The idea</h2>
+<ul><li>{{The idea, one fact per bullet.}}</li></ul>
+<div class="ex good">{{before}} → {{after}}</div>
+
+<h2>Call flow</h2>
+<p class="count">{{A request passes N stops, in time order. Stop K runs M lanes at the same time.}}</p>
+<details class="howto"><summary>How to read the diagrams</summary><div class="body"><ul>
+  <li>Follow the arrows from the top. The numbered circles are the {{N}} stops.</li>
+  <li>A diamond is a question. The arrow label says which answer takes the arrow.</li>
+  <li>Blue box = existing code. Amber box = store or LLM call.</li>
+  <li>Red box = a gap where it goes wrong. Green box = the result.</li>
+  <li>Hover a box to see the function and its <code>file:line</code>. The table "Where each box lives" lists them all.</li>
+  <li>{{The second diagram is not part of the flow. It shows what the reader sees at each state. Delete this line when there is no state timeline.}}</li>
+</ul></div></details>
+
+<!-- Build the SVG with scripts/svg_flow.py (Svg mid="flow"). Splice its output here. -->
+<div class="table-wrap">{{flow_svg}}</div>
+
+<!-- Optional: delete this h3, count line and SVG when no reader or API reads the state. Use a different Svg mid. -->
+<h3>{{What the reader sees at each state}}</h3>
+<p class="count">{{There are N states of one request. The reader runs at any moment, so it only reads what each state left behind.}}</p>
+<div class="table-wrap">{{state_timeline_svg}}</div>
+
+<h3>Detail of the stops</h3>
+<p class="count">{{There are N closed boxes: one per stop that needs detail, and the code of each box.}}</p>
+
+<details id="d-stop-{{N}}"><summary>{{What stop N does and does not do}} (stop {{N}})</summary><div class="body"><ul>
+  <li><b>Does:</b> {{fact, with the function name and the real value}}</li>
+  <li><b>Does not:</b> {{fact}}</li>
+  <li>Example: {{real values from a run}}</li>
+</ul></div></details>
+
+<details id="d-where"><summary>Where each box lives (file:line, {{N}} rows)</summary><div class="body">
+  <details class="howto"><summary>How to read this table</summary><div class="body"><ul>
+    <li>One row per box of the diagrams, in stop order.</li>
+    <li>Paths start at <code>{{src/package/}}</code>. All lines are at <code>{{SHA}}</code>.</li>
+  </ul></div></details>
+  <div class="table-wrap">
+  <table>
+    <thead><tr>
+      <th title="The stop of the flow diagram. Lane A and lane B are the lanes of a stop that runs at the same time">Stop</th>
+      <th title="The box name in the diagram">Box</th>
+      <th title="The functions and constants behind the box">Function</th>
+      <th title="File and line where each function is defined, at the head commit">file:line</th>
+      <th title="What the code does in this box">What it does</th>
+    </tr></thead>
+    <tbody>
+    <tr><td>{{1}}</td><td>{{box name}}</td><td><code>{{fn}}</code></td><td><code>{{path:LINE}}</code></td><td>{{What it does.}}</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div></details>
+
+<h2>Function reference</h2>
+<details class="howto"><summary>How to read this table</summary><div class="body"><ul>
+  <li>One row per function on the path. <code>NEW</code> = added by this change.</li>
+  <li>The example column comes from a real run, not from an estimate.</li>
+</ul></div></details>
+<div class="table-wrap">
+<table>
+  <thead><tr><th title="The function name">Function</th><th title="Where it is, at the head commit">File:line</th><th title="What goes in and what comes out">Input → output</th><th title="Output of a real run">Example</th></tr></thead>
+  <tbody>
+  <tr><td><code>{{fn}}</code> <span class="tag new">NEW</span></td><td>{{path:LINE}}</td><td>{{in → out}}</td><td>{{real example, from a run}}</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Walkthrough — when it works</h2>
+<div class="ex good">
+  <strong>"{{input}}"</strong>
+  <ol class="trace"><li><code>{{fn}}</code> → {{result}}</li></ol>
+</div>
+
+<h2>Walkthrough — when it goes wrong</h2>
+<div class="ex bad">
+  <ul><li><b>Setup:</b> {{real values}}</li><li><b>Input:</b> <strong>"{{input}}"</strong></li></ul>
+  <ol class="trace"><li><code>{{fn}}</code> → {{result}}</li></ol>
+  <ul><li><b>Cause:</b> {{one sentence}}</li></ul>
+</div>
+
+<h2>Cost</h2>
+<ul><li>{{How often it runs, and what each run costs, with numbers.}}</li></ul>
+
+<h2>Suggested alternative</h2>
+<div class="flow">
+  <div class="step old"><div class="fn">{{keep / change / remove}}</div><ul><li>{{...}}</li></ul></div>
+</div>
+
+</main>
+</body>
+</html>

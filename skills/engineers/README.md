@@ -344,6 +344,18 @@ npx skills add pdkproitf/skills@pr-review
 
 ---
 
+### [html-explainer](html-explainer/)
+
+> One self-contained HTML page a reader can follow without opening the source.
+
+Writes or updates a styled code explainer (PR, feature, or call flow with an inline SVG flow diagram) or a report page (bug review, ticket status, run compare), following fixed page rules: result first, bullets, grouped facts, tables with "How to read". Ships a shared stylesheet, two templates, and a page checker.
+
+```bash
+npx skills add pdkproitf/skills@html-explainer
+```
+
+---
+
 ## Install skills
 
 Install all skills at once:
