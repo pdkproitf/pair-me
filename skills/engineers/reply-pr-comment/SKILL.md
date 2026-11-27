@@ -1,12 +1,14 @@
 ---
 name: reply-pr-comment
-description: Investigate pull-request review comments and draft replies — finds the PR for the current branch (or takes one), reads every thread, maps each comment to the code at the PR head commit, validates the claim against source, then reports each as needs-code / reply-only / needs-a-decision with paste-ready reply text
+description: "Validate each PR review comment against the code and draft replies. Use when a PR has review comments to answer or resolve."
 argument-hint: "[PR url or number]"
 metadata:
   phase: "review"
   input: "PR url or number, or nothing (the PR is found from the current branch); repo checked out locally"
   output: "per-comment report (comment / understood as / verdict / action / reply) plus commits for the comments that needed code"
   dependencies: "git; gh CLI for GitHub; BITBUCKET_AUTH and curl for Bitbucket"
+  author: "pdkproitf"
+  tags: "code-review, pull-request, replies"
 ---
 
 # Reply to PR Review Comments

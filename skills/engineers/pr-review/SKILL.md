@@ -1,12 +1,14 @@
 ---
 name: pr-review
-description: Review a pull request end to end — explain what problem it solves, why, and how it works; on confirmation, check it against the current base branch for work already shipped, evaluate the design (ownership layer, regex and hardcoded values, per-file need, feature flags, contracts, prompt size, code pattern, genericity, security, performance, failure modes, scope, timezones, hidden defaults, tests) against the repo's own standards, and run specialist review agents (code, tests, comments, silent failures, types, simplification); then give one verdict, one recommendation and a report. Drafts inline and summary comments, and posts or approves on GitHub or Bitbucket only on request — re-runs update the summary in place and never duplicate inline comments. Re-reviews a PR after new commits. Use for "review this PR", "review and comment on this PR", "post review comments", "evaluate this PR's approach", "what does this PR do", "should we approve it", "do we still need this PR", "re-review the latest change".
+description: "Review a GitHub or Bitbucket pull request end to end and post findings on request. Use when asked to review, evaluate, approve, or re-review a PR, or whether a PR is still needed."
 argument-hint: "[PR url or number, or branch name] [aspects: comments tests errors types code simplify all] [parallel]"
 metadata:
   phase: "review"
   input: "PR url (Bitbucket or GitHub), PR number, or branch name; optional review aspects and 'parallel'; repo checked out locally"
   output: "chat report: understanding, overlaps, design, findings, recommendation; on request, draft and post inline + summary PR comments and approve"
   dependencies: "git; gh CLI for GitHub; BITBUCKET_AUTH and curl for Bitbucket; six specialist review agents vendored in agents/ (Apache-2.0, from pr-review-toolkit)"
+  author: "pdkproitf"
+  tags: "code-review, pull-request, github, bitbucket"
 ---
 
 # PR Review
@@ -17,6 +19,12 @@ this form, and what to do with it.
 The expensive failure this skill exists to prevent is approving a PR that rebuilds
 something the base branch already shipped, or a heuristic that overrides a smarter
 component.
+
+## When to use
+
+- "Review this PR", "review and comment on this PR", "post review comments"
+- "Evaluate this PR's approach", "what does this PR do", "should we approve it"
+- "Do we still need this PR", "re-review the latest change"
 
 ## Guards
 

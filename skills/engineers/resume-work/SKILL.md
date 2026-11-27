@@ -1,11 +1,13 @@
 ---
 name: resume-work
-description: Resume previously saved work — restores session context from sessions_dir, rebuilds mental model, and continues from the first unchecked plan step
+description: "Resume saved work — restore the session context and continue from the first unchecked plan step. Use when picking up work saved by save-progress."
 metadata:
   phase: "checkpoint"
   input: "optional path to a session summary file; if omitted, lists recent sessions to choose from"
   output: "restored context summary and continuation of implementation from last checkpoint"
   dependencies: "the tool's workspace file, if configured via central-workspace — informational only, not directly loaded or searched by this skill"
+  author: "pdkproitf"
+  tags: "session, checkpoint, workflow"
 ---
 
 # Resume Work

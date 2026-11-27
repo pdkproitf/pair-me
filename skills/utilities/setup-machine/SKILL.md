@@ -1,12 +1,22 @@
 ---
 name: setup-machine
-description: Install the global Claude Code tooling on a new or rebuilt machine — the hook scripts, the codebase-memory MCP server, the caveman plugin, the status line, the global agents and skills, and the base binaries they need. It probes what is missing, shows you the list, waits for your confirmation, then fans out one installer agent per tool. Use it on a fresh machine, or to repair one tool after a reinstall. Do not use it to wire a single repository — that is onboard-project. Do not use it to test or silence the toast notifier — that is notify-on-wait.
+description: "Install the global AI tooling — hooks, MCP servers, plugins, status line, agents, skills — on a machine. Use on a fresh or rebuilt machine, or to repair one tool."
+metadata:
+  author: "pdkproitf"
+  tags: "setup, machine, installation"
 ---
 
 # Set up Claude Code tooling on a new machine
 
 A new machine has `claude` and nothing else. This skill reproduces the global
 tooling around it. It never installs anything you did not confirm.
+
+## When to use
+
+- A fresh or rebuilt machine that needs the global tooling: hook scripts, the codebase-memory MCP server, the caveman plugin, the status line, global agents and skills, and their base binaries
+- Repairing one tool after a reinstall
+
+Not for wiring a single repository (use onboard-project), or for testing or silencing the toast notifier (use notify-on-wait).
 
 ## The unit of work
 

@@ -1,11 +1,13 @@
 ---
 name: onboard-project
-description: Prime — load project context by reading docs, the docs_context layer, core docs, and TODO before starting any task
+description: "Load project context — docs, docs_context, core docs, TODO — before starting work. Use at the start of a session or before a task in an unfamiliar repo."
 metadata:
   phase: "orient"
   input: "no arguments — invoke as-is"
   output: "summary of the codebase covering domain models, key workflows, and active work areas"
   dependencies: "central-workspace (invoked if no workspace file is bootstrapped yet), codebase-indexing (index refresh), architecture (invoked if docs_context/system_context are missing)"
+  author: "pdkproitf"
+  tags: "onboarding, context, session-start"
 ---
 
 # Prime

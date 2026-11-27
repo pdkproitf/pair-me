@@ -1,17 +1,9 @@
 ---
 name: high-value-sources
-description: >-
-  Find and rank the highest-value web sources on ANY topic — technical, business,
-  academic, or current-events. Use whenever the user wants to research a topic,
-  tool, company, market, claim, or concept and get a vetted, ranked list of the
-  best places to read — "find the best resources on X", "what should I read to
-  learn X", "research this company/market for me", "where's the authoritative
-  source for X", or when they paste a topic, prompt, or link and want more like it.
-  Trigger even without the word "sources" — if they're asking where to learn
-  something or which source is credible, use this. Produces a ranked shortlist
-  with a transparent score and reason per source, adapting criteria to the topic's
-  domain (dev: GitHub/specs/docs; business: filings/analyst research; academic:
-  citations/peer review; news: outlet track record/corroboration).
+description: "Find and rank the most trustworthy sources on any topic, with a score per source. Use when asked what to read on a topic, for the best resources, or which source is credible."
+metadata:
+  author: "pdkproitf"
+  tags: "research, sources, ranking"
 ---
 
 # High-Value Sources
@@ -27,6 +19,15 @@ The value you add is *judgment*. Anyone can paste a search query. What matters i
 separating authoritative, current, well-supported material from SEO filler, stale
 content, PR dressed as journalism, and AI-generated content mills — and being
 transparent about *why* each source earned its rank.
+
+## When to use
+
+- "Find the best resources on X", "what should I read to learn X", "where's the authoritative source for X"
+- "Research this company / market for me"
+- The user pastes a topic, prompt, or link and wants more like it
+- Even without the word "sources" — whenever they ask where to learn something or which source is credible
+
+Works for technical, business, academic, and current-events topics; the ranking criteria adapt to the domain.
 
 ## The workflow
 

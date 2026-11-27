@@ -1,11 +1,13 @@
 ---
 name: locate-code
-description: Locate where code lives for a feature or topic — returns grouped file paths only, no content analysis
+description: "Find where code for a feature or topic lives — grouped file paths only, no analysis. Use when asked where something is defined or which files handle a feature."
 metadata:
   phase: "orient"
   input: "feature name, topic, or concept to locate"
   output: "file paths grouped by layer (implementation, tests, config, entry points)"
   dependencies: "codebase-memory-mcp, graphify"
+  author: "pdkproitf"
+  tags: "research, navigation, search"
 ---
 
 # Locate Code

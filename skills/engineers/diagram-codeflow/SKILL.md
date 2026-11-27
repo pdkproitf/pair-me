@@ -1,10 +1,12 @@
 ---
 name: diagram-codeflow
-description: Diagram a code flow as a Mermaid diagram — asks code focus (line-by-line) vs flow focus (business logic, steps, service communication) first, picks a Mermaid diagram kind with a must-include checklist, then writes one markdown file holding the diagram in a ```mermaid fence plus the sections explaining every step and defining every term. Trigger when the user asks to create/update a diagram of a code flow, pipeline, request path, worker chain, call chain, or module structure, to split one into per-stage diagrams, to explain or annotate the steps of an existing one, or to fix a Mermaid parse error in one.
+description: "Diagram a code flow as one Mermaid diagram with every step explained. Use when asked to create, update, split, annotate, or fix a diagram of a flow, pipeline, or call chain."
 metadata:
   phase: "documentation"
   input: "a code flow to diagram, or an existing diagram file to update against current source; plus the focus (code or flow)"
   output: "one file per diagram at docs_dir/diagrams/{name}.md — the diagram in a single ```mermaid fence (parse-clean Mermaid, %% provenance header, nothing else) followed by per-step explanation, term glossary, omissions"
+  author: "pdkproitf"
+  tags: "documentation, diagram, mermaid"
 ---
 
 # Code Flow Diagram (Mermaid)

@@ -1,11 +1,13 @@
 ---
 name: architecture
-description: Map the whole system into a `docs_context` documentation layer from a full codebase scan — creates or reconciles the business and system docs. Supports single-service repos and multi-service monorepos with orchestrator node.
+description: "Map the whole system into a docs_context documentation layer from a full codebase scan. Use when creating or refreshing system docs for a repo or a multi-service monorepo."
 metadata:
   phase: "orient"
   input: "no arguments — scans the current codebase"
   output: "three artifacts for the current repo — CONTEXT.md (business), system.md (technical), and service-manifest.md (portable, multi-repo-aggregation unit)"
   dependencies: "codebase-indexing, design-patterns, codebase-memory-mcp, graphify"
+  author: "pdkproitf"
+  tags: "documentation, architecture, monorepo"
 ---
 
 # Map Architecture

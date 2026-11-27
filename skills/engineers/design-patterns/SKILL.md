@@ -1,11 +1,13 @@
 ---
 name: design-patterns
-description: Identify, choose, apply, and audit design patterns — names the patterns a codebase already uses, evaluates fit before recommending new ones, applies them incrementally during implementation, and reviews code or a design doc for opportunities and anti-patterns
+description: "Identify, choose, apply, and audit design patterns in a codebase. Use when picking a pattern, refactoring toward one, or reviewing code or a design for pattern fit."
 metadata:
   phase: "orient | plan | implement | validate"
   input: "a codebase to identify patterns in, a design option, an implementation phase, or a review scope (path, spec, or diff)"
   output: "named patterns in use — or pattern recommendations with rationale and trade-offs, or a pattern review report"
   dependencies: "onboard-project, find-patterns"
+  author: "pdkproitf"
+  tags: "design, patterns, refactoring, review"
 ---
 
 # Design Patterns

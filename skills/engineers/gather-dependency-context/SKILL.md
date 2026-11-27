@@ -1,10 +1,12 @@
 ---
 name: gather-dependency-context
-description: Discover a dependency repo's API surface and constraints from its service manifest, check for staleness, present a summary, and store the entry to CLAUDE.md on confirmation.
+description: "Learn a dependency repo's API surface from its service manifest and store it in CLAUDE.md. Use when a task touches another service and you need its contracts."
 metadata:
   phase: "context"
   input: "[repo] [task] — repo name or path required; task optional for keyword-scoped loading"
   output: "printed dependency summary; CLAUDE.md updated on user confirmation"
+  author: "pdkproitf"
+  tags: "research, dependencies, api"
 ---
 
 # Gather Dependency Context

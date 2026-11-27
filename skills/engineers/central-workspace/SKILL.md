@@ -1,10 +1,12 @@
 ---
 name: central-workspace
-description: Bootstrap any project's AI workspace — detect the current tool, extract hardcoded paths from skill/command/agent files, write a central workspace.md, update all files to use config keys
+description: "Bootstrap a project's AI workspace config and move hardcoded paths into it. Use when setting up a repo for AI tools, adding a new tool, or after major path changes."
 metadata:
   phase: "orient"
   input: "optional — skill/file name (e.g. \"find-skills\", \"verify.md\") to check only that file; omit for full mode; pass \"validate\" for a read-only drift check"
   output: "{tool-config-path} (workspace.md) written, skill/command/agent files updated to config key references, auto-load file wired with governance directive"
+  author: "pdkproitf"
+  tags: "setup, workspace, configuration"
 ---
 
 # central-workspace

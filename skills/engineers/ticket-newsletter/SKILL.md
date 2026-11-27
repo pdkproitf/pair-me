@@ -1,17 +1,27 @@
 ---
 name: ticket-newsletter
-description: Ticket newsletter — read Jira tickets from a filter or JQL, group them by related issue (the same root cause or owning layer, so one change can fix the group), show the status of each, and write a digest with TL;DR, groups, status roll-up and a suggested fix order. Use for "ticket newsletter", "group these tickets", "read the tickets in filter N and group by similar issue", "which tickets can we fix together", "status digest of the memory tickets", or to schedule one every day. Do not trigger to split one ticket into bugs (ticket-triage) or to write a reply to the reporter (ticket-reply).
+description: "Group Jira tickets from a filter or JQL by shared root cause, with status and fix order. Use when asked to group a set of tickets or summarize their status."
 argument-hint: "[filter: 12345 | jql: \"...\"] [group: issue|status|assignee] [chars: 400] [save] [daily]"
 metadata:
   phase: "plan"
   input: "Jira filter id or JQL; grouping mode; description chars; save/daily flags"
   output: "markdown digest: TL;DR, related-issue groups with load plan, status roll-up, suggested fix order; optionally saved"
   dependencies: "Atlassian (Jira) connection; python3; bundled scripts/compact_issues.py; specs_dir from the workspace config"
+  author: "pdkproitf"
+  tags: "jira, tickets, digest, triage"
 ---
 
 # Ticket Newsletter
 
 Turn a set of Jira tickets into a digest grouped by related issue.
+
+## When to use
+
+- "Ticket newsletter", "group these tickets", "read the tickets in filter N and group by similar issue"
+- "Which tickets can we fix together", "status digest of these tickets"
+- Scheduling a digest to run every day
+
+Not for splitting one ticket into bugs, or for writing a reply to the reporter.
 
 ## Inputs
 

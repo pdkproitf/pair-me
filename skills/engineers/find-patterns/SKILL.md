@@ -1,11 +1,13 @@
 ---
 name: find-patterns
-description: Find existing code patterns, conventions, and copy-ready examples in the codebase for a given feature or concept
+description: "Find existing code patterns, conventions, and copy-ready examples. Use when asked how something is usually done in this codebase, or for similar code to follow."
 metadata:
   phase: "orient"
   input: "feature, pattern, or concept to find examples of"
   output: "code snippets, naming conventions, file organization patterns, and recommended approach based on what exists"
   dependencies: "graphify, codebase-memory-mcp"
+  author: "pdkproitf"
+  tags: "research, conventions, examples"
 ---
 
 # Find Patterns

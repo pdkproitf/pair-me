@@ -1,11 +1,13 @@
 ---
 name: codebase-indexing
-description: Build or refresh the codebase graph indexes (codebase-memory-mcp structural index + graphify semantic graph) that other skills read from. The single writer — idempotent, incremental, safe to call repeatedly.
+description: "Build or refresh the code graph indexes (codebase-memory-mcp and graphify) that other skills read. Use when an index is missing or stale, or when asked to index a repo."
 metadata:
   phase: "orient"
   input: "no arguments — indexes the current codebase; optional `--force` to rebuild from scratch"
   output: "index status report — what was built, refreshed, skipped (already fresh), or unavailable"
   dependencies: "codebase-memory-mcp, graphify"
+  author: "pdkproitf"
+  tags: "indexing, code-graph, setup"
 ---
 
 # Codebase Indexing

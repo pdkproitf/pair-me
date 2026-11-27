@@ -1,11 +1,13 @@
 ---
 name: implement
-description: Implement an approved spec — reads plan from specs_dir, executes phase by phase, updates checkboxes, verifies after each phase, and commits completed work
+description: "Implement an approved spec phase by phase, verifying and committing each phase. Use when asked to implement, build, or execute a spec or plan."
 metadata:
   phase: "implement"
   input: "path to the spec file (e.g. docs/specs/1234567-feature-name.md)"
   output: "implemented feature with updated spec checkboxes, verification results, and committed phases"
   dependencies: "onboard-project, define-test-case, design-patterns, commit"
+  author: "pdkproitf"
+  tags: "implementation, spec, workflow"
 ---
 
 # Implement Plan

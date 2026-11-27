@@ -1,10 +1,12 @@
 ---
 name: commit
-description: Group git changes by logical concern and generate a commit message for each group — follows Conventional Commits 1.0.0 and commitlint rules
+description: "Group git changes by logical concern and write a Conventional Commit message for each. Use when asked to commit changes or to split work into commits."
 metadata:
   phase: "commit"
   input: "git diff or description of changes; optionally \"and commit\" to also run the commits"
   output: "grouped file changes with commit message for each group; commits if asked"
+  author: "pdkproitf"
+  tags: "git, commit, conventional-commits"
 ---
 
 # Git Commit Message Guide

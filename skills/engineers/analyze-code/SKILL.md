@@ -1,11 +1,13 @@
 ---
 name: analyze-code
-description: Analyze and explain how a specific file, class, or feature works — trace data flow, logic, and dependencies with file paths and line numbers
+description: "Explain how a file, class, or feature works — data flow, logic, and dependencies with file:line. Use when asked how some code works or to walk through an implementation."
 metadata:
   phase: "orient"
   input: "file path, class name, or feature name"
   output: "structured analysis covering entry points, core logic flow, key methods, data flow, dependencies, and error handling"
   dependencies: "codebase-memory-mcp, graphify"
+  author: "pdkproitf"
+  tags: "research, code-analysis, data-flow"
 ---
 
 # Analyze Code

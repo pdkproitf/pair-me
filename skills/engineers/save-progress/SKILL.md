@@ -1,11 +1,13 @@
 ---
 name: save-progress
-description: Save progress checkpoint — commits work in progress, updates the active plan's checkboxes, and writes a numbered session summary to sessions_dir
+description: "Checkpoint work — WIP commit, plan checkboxes, and a session summary file. Use when stopping mid-task or when asked to save progress."
 metadata:
   phase: "checkpoint"
   input: "no arguments — reads session context, git state, and active plan automatically"
   output: "WIP commit, updated plan file, session summary saved to sessions_dir as NNN_feature.md"
   dependencies: "the tool's workspace file, if configured via central-workspace — informational only, not directly loaded or searched by this skill"
+  author: "pdkproitf"
+  tags: "session, checkpoint, git"
 ---
 
 # Save Progress

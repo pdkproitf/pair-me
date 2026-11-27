@@ -1,11 +1,13 @@
 ---
 name: create-pr
-description: Create pull requests on GitHub or Bitbucket — detects the remote host, then picks the most token-efficient available method (gh CLI / GitHub MCP for GitHub, Bitbucket REST 2.0 for Bitbucket), and sources the PR body from an existing spec/plan instead of re-analyzing the diff
+description: "Open a pull request on GitHub or Bitbucket, with the body sourced from the spec. Use when asked to create, open, or submit a PR for the current branch."
 metadata:
   phase: "commit"
   input: "branch with commits pushed to remote; optionally a spec/plan path"
   output: "created PR URL (or a create-PR URL to finish in the browser)"
   dependencies: "git; and for GitHub one of gh CLI / GitHub MCP; for Bitbucket, BITBUCKET_AUTH and curl"
+  author: "pdkproitf"
+  tags: "git, pull-request, github, bitbucket"
 ---
 
 # Create Pull Request (GitHub or Bitbucket)

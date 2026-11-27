@@ -1,18 +1,28 @@
 ---
 name: html-explainer
-description: "Write or update a self-contained, styled HTML page — a code explainer (a PR, a feature, a call flow drawn as an inline SVG behaviour-flow diagram) or a report page (bug review, ticket status, run compare, console or summary report) — that follows the user's page rules: result first, bullets not paragraphs, grouped facts, tables with \"How to read\", closed boxes for detail, one evidence shape per case. Use for \"make an HTML that explains this PR\", \"explain how this code works in HTML\", \"update the html\", \"represent it in the html\", \"add a section / tab to the report\", \"too much text\", or any request for a readable HTML page. Do not use for charts of data alone (use dataviz), UI design of an app (use ui-ux-pro-max), or Mermaid diagrams in markdown (use diagram-codeflow)."
+description: "Write or update a self-contained HTML page that explains code, a PR, or a report. Use when asked to explain a PR or code flow in HTML, or to build or edit a readable report page."
 argument-hint: "[subject: PR url | branch | feature | report source] [template: code-flow | report] [out: tmp/{name}.html]"
 metadata:
   phase: "document"
   input: "subject (PR url, branch, feature, or report source); optional template (code-flow | report) and output path"
   output: "one self-contained HTML file, checked against the page rules, plus its full path"
   dependencies: "python3; headless Chrome for screenshots; templates, assets and scripts bundled with this skill"
+  author: "pdkproitf"
+  tags: "documentation, html, explainer, report"
 ---
 
 # HTML Explainer
 
 Turn code, a PR, a run result or a review into one HTML page that a reader can follow without opening the source.
 Every page follows the **Page rules** below. They come from real review feedback on generated pages.
+
+## When to use
+
+- "Make an HTML that explains this PR", "explain how this code works in HTML"
+- "Update the html", "represent it in the html", "add a section / tab to the report", "too much text"
+- Any request for a readable HTML page: a code explainer (a PR, a feature, a call flow drawn as an inline SVG behaviour-flow diagram) or a report page (bug review, ticket status, run compare, console or summary report)
+
+Not for charts of data alone (use dataviz), UI design of an app (use ui-ux-pro-max), or Mermaid diagrams in markdown (use diagram-codeflow).
 
 ## Files
 

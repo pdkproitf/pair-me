@@ -1,9 +1,11 @@
 ---
 name: token-wake
-description: Wake the Claude Pro token window automatically — fires a bootstrap at reset+1min which creates a permanent 5h cron routine
+description: "Start the Claude Pro 5-hour token window automatically after each reset. Use when you want the usage window to begin without sending a message yourself."
 metadata:
   phase: "setup"
   input: "none — fully automated"
+  author: "pdkproitf"
+  tags: "claude, scheduling, tokens"
 ---
 
 # token-loop

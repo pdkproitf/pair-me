@@ -1,10 +1,12 @@
 ---
 name: define-test-case
-description: Define integration/acceptance test cases in DSL format at confirmed public seams — sequenced into a build order, leading with happy paths, errors, and authorization. Integration-first; unit cases only where integration cannot reach the behavior; edges kept thin and recorded.
+description: "Define integration-first acceptance test cases in DSL form at confirmed public seams. Use when an implement phase needs its test cases before its code is written."
 metadata:
   phase: "implement"
   input: "one implementation phase or slice, plus the behaviors it must satisfy"
   output: "sequenced DSL test cases in comment format — integration by default, each unit case justified, each seam public — plus the split, the edges left uncovered, and any design gap found"
+  author: "pdkproitf"
+  tags: "testing, acceptance-tests, tdd"
 ---
 
 # Define Test Cases

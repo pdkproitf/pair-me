@@ -1,11 +1,13 @@
 ---
 name: document
-description: Generate feature documentation by analyzing code changes and specifications — creates markdown docs in docs/core/ with conditional context
+description: "Generate feature documentation in docs/core/ from the diff and the spec. Use when a feature has shipped and needs docs, or when asked to document recent changes."
 metadata:
   phase: "document"
   input: "[adw_id] [spec_path] [screenshots_dir] — all optional; generates docs based on git diff analysis"
   output: "path to created documentation file; updates doc_dictionary.md registry"
   dependencies: "the tool's workspace file, if configured via central-workspace — informational only, not directly loaded or searched by this skill"
+  author: "pdkproitf"
+  tags: "documentation, docs"
 ---
 
 # Document Feature

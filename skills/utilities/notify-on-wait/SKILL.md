@@ -1,6 +1,9 @@
 ---
 name: notify-on-wait
-description: Operate the desktop notifier that fires when a Claude Code session stops and waits for you — a permission prompt, a question, an MCP input request, or an idle session. Use it to test the notifier, to find out why no toast appeared, to silence the notifier, or to add or remove a waiting-state event. Do not use it for mobile push notifications (that is the inputNeededNotifEnabled setting), and do not use it to add a "turn finished" ping.
+description: "Test, debug, silence, or extend the desktop toast that fires when a session waits for input. Use when a toast is missing, unwanted, or needs a new waiting event."
+metadata:
+  author: "pdkproitf"
+  tags: "notifications, hooks, desktop"
 ---
 
 # Notify me when a session waits

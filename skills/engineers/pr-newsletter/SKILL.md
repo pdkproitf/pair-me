@@ -1,17 +1,24 @@
 ---
 name: pr-newsletter
-description: PR newsletter — fetch pull requests created or merged in a time window (default last 1 day) across all local projects or named ones (Bitbucket + GitHub), understand each, and write a digest with TL;DR, grouped by project then feature (or by feature/author), plus an author roll-up. Use for "PR newsletter", "what was merged this week", "summarize recent PRs", "daily PR digest", or to schedule one every day.
+description: "Write a digest of PRs created or merged in a time window across local projects. Use when asked what was merged recently, for a PR summary, or for a daily PR digest."
 argument-hint: "[since: 1d|7d|2w|YYYY-MM-DD] [until: YYYY-MM-DD] [projects: name1,name2] [group: project|feature|author] [save] [daily]"
 metadata:
   phase: "review"
   input: "time window (since/until), optional project names, grouping mode, save/daily flags"
   output: "markdown digest: TL;DR, PRs grouped by project/feature/author, author roll-up; optionally saved to ~/pr-newsletters/"
   dependencies: "git; python3; gh CLI for GitHub; BITBUCKET_AUTH and curl for Bitbucket; bundled scripts/fetch_prs.py"
+  author: "pdkproitf"
+  tags: "pull-request, digest, reporting"
 ---
 
 # PR Newsletter
 
 Turn recent pull requests into a feature-grouped digest.
+
+## When to use
+
+- "PR newsletter", "what was merged this week", "summarize recent PRs", "daily PR digest"
+- Scheduling a digest to run every day
 
 ## Inputs
 

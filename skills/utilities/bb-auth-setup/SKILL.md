@@ -1,7 +1,10 @@
 ---
 name: bb-auth-setup
-description: Configure Bitbucket API authentication for the bb-pr-* scripts
+description: "Set up or rotate the Bitbucket API token (BITBUCKET_AUTH) in your shell. Use when Bitbucket API calls fail with 401 or 403, or when the token expires."
 argument-hint: ""
+metadata:
+  author: "pdkproitf"
+  tags: "bitbucket, authentication, setup"
 ---
 
 # bb-auth-setup Skill
