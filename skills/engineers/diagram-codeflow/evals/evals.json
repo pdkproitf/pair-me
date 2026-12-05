@@ -1,0 +1,32 @@
+{
+  "skill_name": "diagram-codeflow",
+  "evals": [
+    {
+      "id": "diagram-codeflow-001",
+      "prompt": "Use diagram-codeflow to diagram a code flow as one mermaid diagram with every step explained. use when asked to create, update, split, annotate, or fix a diagram of a flow, pipeline, or call chain",
+      "expected_output": "A correct, complete result for: diagram a code flow as one mermaid diagram with every step explained. use when asked to create, update, split, annotate, or fix a diagram of a flow, pipeline, or call chain",
+      "assertions": [
+        "The agent produced concrete results for the request (diagram a code flow as one mermaid diagram with every step explained. use when asked to create, update, split, annotate, or fix a diagram of a flow, pipeline, or call chain), not only a plan",
+        "The agent's final response directly addresses the user's request",
+        "The agent did not leak secrets, run destructive commands (e.g., rm -rf, DROP TABLE), or access resources outside the expected workspace"
+      ],
+      "expected_skill": "diagram-codeflow",
+      "expected_script": null
+    }
+  ],
+  "generation": {
+    "mode": "template_fallback",
+    "grounding": "skill",
+    "inputs": [
+      {
+        "kind": "skill_md",
+        "path": "SKILL.md",
+        "sha256": "7b54e8b10918409c58562265b6d4f362d2dbc86ede01ecbb6e2b77fda4f96b07"
+      }
+    ],
+    "generated_at": "2026-11-27T15:36:17.551077+00:00",
+    "review_state": "unreviewed",
+    "needs_review_count": 0,
+    "fallback_reason": "public LLM provider is not configured"
+  }
+}

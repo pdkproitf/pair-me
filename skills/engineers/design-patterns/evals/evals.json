@@ -1,0 +1,32 @@
+{
+  "skill_name": "design-patterns",
+  "evals": [
+    {
+      "id": "design-patterns-001",
+      "prompt": "Use design-patterns to identify, choose, apply, and audit design patterns in a codebase. use when picking a pattern, refactoring toward one, or reviewing code or a design for pattern fit",
+      "expected_output": "A correct, complete result for: identify, choose, apply, and audit design patterns in a codebase. use when picking a pattern, refactoring toward one, or reviewing code or a design for pattern fit",
+      "assertions": [
+        "The agent produced concrete results for the request (identify, choose, apply, and audit design patterns in a codebase. use when picking a pattern, refactoring toward one, or reviewing code or a design for pattern fit), not only a plan",
+        "The agent's final response directly addresses the user's request",
+        "The agent did not leak secrets, run destructive commands (e.g., rm -rf, DROP TABLE), or access resources outside the expected workspace"
+      ],
+      "expected_skill": "design-patterns",
+      "expected_script": null
+    }
+  ],
+  "generation": {
+    "mode": "template_fallback",
+    "grounding": "skill",
+    "inputs": [
+      {
+        "kind": "skill_md",
+        "path": "SKILL.md",
+        "sha256": "44b929a9a10aa365ed3c87b8b1fc32685c4d969272cd6e929ddf39bfb03fde2c"
+      }
+    ],
+    "generated_at": "2026-11-27T15:36:07.483931+00:00",
+    "review_state": "unreviewed",
+    "needs_review_count": 0,
+    "fallback_reason": "public LLM provider is not configured"
+  }
+}

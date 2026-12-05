@@ -1,0 +1,32 @@
+{
+  "skill_name": "commit",
+  "evals": [
+    {
+      "id": "commit-001",
+      "prompt": "Use commit to group git changes by logical concern and write a conventional commit message for each. use when asked to commit changes or to split work into commits",
+      "expected_output": "A correct, complete result for: group git changes by logical concern and write a conventional commit message for each. use when asked to commit changes or to split work into commits",
+      "assertions": [
+        "The agent produced concrete results for the request (group git changes by logical concern and write a conventional commit message for each. use when asked to commit changes or to split work into commits), not only a plan",
+        "The agent's final response directly addresses the user's request",
+        "The agent did not leak secrets, run destructive commands (e.g., rm -rf, DROP TABLE), or access resources outside the expected workspace"
+      ],
+      "expected_skill": "commit",
+      "expected_script": null
+    }
+  ],
+  "generation": {
+    "mode": "template_fallback",
+    "grounding": "skill",
+    "inputs": [
+      {
+        "kind": "skill_md",
+        "path": "SKILL.md",
+        "sha256": "e0f421f32fa7acb0ab55919cf75afe317c4380eae1758a8fece91e91f4532cf9"
+      }
+    ],
+    "generated_at": "2026-11-27T15:35:49.564522+00:00",
+    "review_state": "unreviewed",
+    "needs_review_count": 0,
+    "fallback_reason": "public LLM provider is not configured"
+  }
+}
