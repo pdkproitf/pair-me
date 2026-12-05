@@ -144,6 +144,32 @@
   ol.steps li.done { color: var(--new-fg); background: var(--new); border-color: var(--new-line); }
   ol.steps li.now  { color: var(--old-fg); background: var(--old); border-color: var(--old-line); font-weight: 600; }
 
+  /* ---- left menu: wrap nav.toc and main in .layout on a page with 4 or more h2 sections (SKILL.md "Navigation") ---- */
+  .layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 0 24px; align-items: start;
+            max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+  .layout main { max-width: none; margin: 0; padding-left: 0; padding-right: 0; min-width: 0; }
+  .toc { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; margin-top: 56px;
+         padding: 10px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--box); font-size: 14px; }
+  .toc-t { font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 8px 6px; }
+  .toc ul { list-style: none; margin: 0; padding: 0; }
+  .toc ul ul { margin: 0 0 0 14px; padding-left: 8px; border-left: 1px solid var(--line); }
+  .toc li { max-width: none; margin: 0; }
+  .toc a { display: flex; align-items: center; min-height: 32px; padding: 4px 8px; border-radius: 4px;
+           color: var(--fg); text-decoration: none; line-height: 1.3; }
+  .toc a:hover { background: var(--bg); text-decoration: underline; text-underline-offset: 3px; }
+  .toc a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  h1, h2[id], h3[id], .summary[id] { scroll-margin-top: 16px; }
+  @media (max-width: 1000px) {
+    .layout { display: block; padding: 0; }
+    .toc { position: static; max-height: none; margin: 16px 16px 0; }
+    .toc > ul { columns: 13rem auto; column-gap: 12px; }
+    .toc > ul > li { break-inside: avoid; }
+  }
+
+  /* a list inside a table cell: use it when a cell holds 2 or more facts */
+  ul.cell { margin: 0; padding-left: 1.1em; }
+  ul.cell li { margin: 2px 0; }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .step, tbody tr { transition: none; }

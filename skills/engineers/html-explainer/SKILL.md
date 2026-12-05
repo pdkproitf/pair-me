@@ -31,7 +31,9 @@ Not for charts of data alone (use dataviz), UI design of an app (use ui-ux-pro-m
 - `templates/report.html` — skeleton for a report page: Summary, Status, Groups table, Cases with the evidence block.
 - `scripts/sync_css.py` — copies `base.css` into every template. Run it after each `base.css` change.
 - `scripts/check_page.py <page.html> [--shot out.png]` — checks the page rules and takes a headless Chrome screenshot.
-- `scripts/svg_flow.py` — helpers that draw the inline SVG flow diagram and state timeline (`Svg`, `node`, `diamond`, `edge`, `label`, `num`, `legend`, `lane_header`, `fork`, `join`, `time_axis`, `preview_page`, `warns`). `python3 svg_flow.py /tmp/demo.html` builds a demo.
+- `scripts/page_kit.py` — helpers for the page generator: `ul` (list in a table cell), `badge`, `fl` (path that wraps), `table` (with How-to-read and column tooltips), `nav` (left menu), `page` (head + layout + menu + body). `python3 page_kit.py /tmp/demo.html` builds a demo page and checks it.
+- `scripts/svg_flow.py` — helpers that draw the inline SVG flow diagram and state timeline (`Svg`, `node`, `diamond`, `edge`, `label`, `num`, `legend`, `lane_header`, `fork`, `join`, `time_axis`, `check_inventory`, `preview_page`, `warns`). `python3 svg_flow.py /tmp/demo.html` builds a demo.
+- `scripts/audit_path.py <src_root> <file::Func> … [--inventory gen.py] [--all]` — lists what each traced function does that the diagram must draw (forks, callbacks, early returns, failures, drops), lists the callees not traced yet, and with `--inventory` prints every hit no `INVENTORY` item names (exit 1).
 - A project can have its own template for one page type (for example `.claude/skills/ticket-workflow/templates/review-page.html`). The project template wins; these page rules still apply.
 
 ## Inputs
@@ -49,10 +51,15 @@ Not for charts of data alone (use dataviz), UI design of an app (use ui-ux-pro-m
    - The page is rendered from a markdown file (same name, `.md`): update the `.md` first, then render the HTML again. Never let the two disagree.
    - New file: ask one question first, HTML or markdown, unless the user already said it.
 1. **Read the code first.** Read the diff and only the source lines it points to. Note `file:line` for every function and the commit sha they were read at.
+   - Code explainer: trace the request from its entry to its result, and list its stages (usually 3 to 5) with the owning function and `file:line`. The call flow is drawn from this list.
+   - Code explainer: also take the inventory (see **Inventory before drawing**): every fork, decision, external call and caught failure on the path, changed or not.
+   - Run `audit_path.py` on the entry function. Read every callee it lists under CALLEES NOT TRACED, add the ones on the path to the spec list, and run it again until the list holds only helpers you can name a reason to skip.
 2. **Pick one real story.** Use real values from the code or tests (names, dates, ids). One story runs through the whole page.
 3. **Run the examples.** Run the real functions to get every example output. Do not estimate counts or results by hand.
 4. **Copy the template** to `out` and replace each `{{placeholder}}`. Delete a section that does not apply. Keep the section order.
-   - Code explainer: write a small generator script in `/tmp/` that imports `svg_flow.py`, builds each diagram, and prints `warns`. Splice the SVG text into the page.
+   - Code explainer: write a small generator script in `/tmp/<slug>/gen_page.py` that imports `svg_flow.py` and `page_kit.py`, builds each diagram, and prints `warns`. Splice the SVG text into the page.
+   - Edit the generator, never the HTML. Run it again after every change, so the page and the generator never disagree.
+   - Run the real functions for every example in the generator and assert the numbers the text states (rank, count, score).
 5. **Check the page:**
 
    ```bash
@@ -60,10 +67,11 @@ Not for charts of data alone (use dataviz), UI design of an app (use ui-ux-pro-m
    ```
 
    - ERROR (exit 1): unbalanced tags, a repeated id, an `href="#…"` with no target, a `{{` left, a network call. Fix all.
-   - WARN: no Summary box at the top, long text that must be bullets, a table with no "How to read" box or no column tooltips, a table with no rows. Fix it, or tell the user why it stays.
+   - WARN: no Summary box at the top, long text that must be bullets, a table cell with 2 or more facts that is not a list, a page with 4 or more sections and no left menu, a section missing from the menu, short ids (`c1`) that the Summary does not explain or no list defines, a badge with no word, a table with no "How to read" box or no column tooltips, a table with no rows. Fix it, or tell the user why it stays.
    - By hand: every count agrees in each place that shows it (summary, status, groups, tables). Every function box has `file:line`.
    - Look at the screenshot: no overflow, no label collision, the closed boxes are closed.
    - Each SVG diagram: the generator prints no width warnings. Widen the box or shorten the text until it prints none.
+   - Each SVG diagram: `audit_path.py <src_root> <every traced function> --inventory <generator>` prints `0 must-draw hit(s) not in the inventory`. Add each UNCOVERED hit to the drawing and the inventory, or remove the function from the path and say why.
    - Each SVG diagram: `--shot` is only 1400x2200, so screenshot each diagram alone in a tall window and look at it:
 
      ```bash
@@ -78,11 +86,14 @@ Not for charts of data alone (use dataviz), UI design of an app (use ui-ux-pro-m
 
 0. Title, source line, **Summary**, How to read this page (closed).
 1. The problem in one story — what the user did, what is stored, what goes wrong.
+   - When the story or the diagrams use short ids (`c1`), list every id right under the story: id, text, role (see rule 13).
 2. The idea — one line, before → after.
 3. Call flow — an inline SVG behaviour-flow diagram (see **Flow diagrams**), plus a state timeline when a reader or API reads the state. Under them: closed detail boxes per stop and a closed "Where each box lives (file:line)" table.
+3b. Parts and variants (optional, when the subject has 2 or more variants: rankers, strategies, providers, modes). See **Parts and variants**.
 4. Function reference — input → output, with an example from a run.
 5. Walkthrough when it works.
 6. Walkthrough when it goes wrong, with the cause.
+6b. The same input under every variant (optional): one table, one row per variant, run on the same input.
 7. Cost — how often it runs, and what each run costs.
 8. Suggested alternative, when the page comes from a review.
 
@@ -104,6 +115,7 @@ Not for charts of data alone (use dataviz), UI design of an app (use ui-ux-pro-m
 
 **2. Less text**
 - Bullets, never paragraphs. One fact per bullet. A `**Label:** value` line can stay one line.
+- Every description or explanation is a list, in a table cell too. A cell with 2 or more facts is `ul.cell` (`page_kit.ul`), one fact per item.
 - Keep each section short. Remove a section that adds no fact the reader needs ("the summary is enough").
 - Prefer a visual part (badge, chip, stepper, table, chart) to a sentence.
 
@@ -147,10 +159,31 @@ Not for charts of data alone (use dataviz), UI design of an app (use ui-ux-pro-m
 **11. Colour and badges carry meaning**
 - Green = pass or fixed, red = fail or issue, amber = partial or open, grey = not tested, blue = info.
 - A badge has a word too. Colour is never the only signal.
+- Amber also marks the external or model call; red also marks a claim or row that is dropped.
 
 **12. Style**
 - Follow the reference page when the user names one.
 - For charts, follow `dataviz`. For layout or accessibility questions, follow `ui-ux-pro-max`.
+
+**13. Define before use**
+- Every short id, code name or abbreviation is explained before the reader meets it, in the open (not in a closed box).
+- The Summary has one bullet that says what the ids are: "Claim ids c1 … c6: 6 example claims, c2 is the answer (link to the list)".
+- A list under the story gives each id: id, text, role. A table of scores does not replace it.
+- Each diagram's How-to-read box has one key line with the same words.
+- `check_page.py` warns when the Summary uses ids with no key, and when an id has no list item or row that starts with it.
+
+**14. Mark the attribute that decides the choice**
+- When variants differ by one fact the reader chooses on (needs a model, needs a flag, writes data, costs a call), mark it at every place the variant appears: Summary, overview table, section heading, diagram box, result table.
+- Use a badge with a word, in two colours: blue `no X`, amber `needs X` (`page_kit.badge`). In a diagram use the box pill and a legend that says the words.
+- Group the variants that need nothing first, and say "try these first".
+- Say which part carries the fact: "only `CrossEncoderRanker` calls the model; no strategy calls it by itself".
+
+**15. Left menu**
+- A page with 4 or more `h2` sections has a sticky left menu (`nav.toc` in `div.layout`), so the reader can jump without scrolling back.
+- One link per `h2`, and one nested link per variant `h3`. Every target has an id like `sec-<name>`. The Summary has `id="sec-summary"`.
+- Menu text is short (1 to 3 words). Keyboard focus shows a ring. Each link is at least 32px high.
+- Under 1000px the menu is a block above the page. No JavaScript.
+- `check_page.py` warns when the menu is missing, or a section is not in it.
 
 ## Rules (code explainer)
 
@@ -167,6 +200,44 @@ The call flow is a diagram, not text. Draw it as inline SVG with `scripts/svg_fl
 
 **Flow diagram**
 - One diagram shows the behaviour of one request, from the top down.
+- Draw the whole request, from its entry to its result, even when the change touches only one stage. The reader then sees where the change sits.
+- Draw unchanged or shared code at the same depth as changed code, coloured as existing code. Never collapse it into one box.
+- A box whose text says "at once", "both", "2 searches" or "in parallel" must be lanes instead.
+- One diagram covers one request. A second request (an admin job, then a user turn) gets its own diagram.
+
+**Inventory before drawing**
+- The traced path is every function the entry calls, down to a store or model call or a pure helper. Read each callee's body; never stop at a call because its box is "not drawn here".
+- Before the first box, list these items from the code on the traced path:
+  - every `asyncio.gather`, `create_task` or thread pool: a fork with lanes
+  - every `if` or early return (`return None`, `return []`) that changes which box runs next: a diamond
+  - every `if` that changes a value inside one box: a line in that box, with its `file:line` in the tooltip
+  - every store, model, embedder, vector index, cache or HTTP call: an amber box
+  - every caught exception that ends the request or changes which box runs next, every fallback to another strategy, and every drop (a log, then `continue`): a red branch
+  - every caught exception that only gives one box a fallback value (`except: return []`, "a plan from the user's words"): a line in that box that names the fallback, with the `except` line in the tooltip
+  - every callback passed into a call (`on_plan=`, a hook, a `lambda`): see **Callbacks and shared values**
+- Read each item's `file:line` from the source. Never write a line number from memory.
+- Record each item in the generator as `INVENTORY = [(kind, "file:line", what)]`.
+- Call `check_inventory(svg_text, INVENTORY, mid)` from `svg_flow.py` after `render()`: an item whose `file:line` is in no box tooltip is a warning, so `assert not warns` fails the build.
+- After the first build, run `scripts/audit_path.py` on every traced function with `--inventory`. Every must-draw hit is an inventory item. An item may name the `if` or `except` line around a return, so one decision is one item.
+- A box colour follows what the code calls, not what changed: a box that reads or writes a store is amber, even when the logic around the call changed.
+
+**Callbacks and shared values**
+- A callback runs inside the function it is passed to. Find the line where the callee calls it, and draw the callback's work starting there, inside the callee's boundary.
+- Example: `turn_recall.run(on_plan=start_knowledge)` means the planner runs inside `run`. The companion task starts from inside it when the plan returns, not beside it.
+- A value that 2 lanes use (one plan, one window, one embedding) is drawn once, where it is made. The fork comes after it, and its label names the value ("the same RecallPlan to both").
+- Every "A before B" in the diagram cites the line where A is awaited before B starts. An order that comes only from a function name is a guess.
+
+**Stages (boundaries)**
+- Group the boxes by stage: one dashed boundary per stage (`group`). A request usually has 3 to 5 stages (for example strategy, search, rerank, order).
+- The tab names the stage, how often it runs and the code that owns it: "SEARCH · one pass · RecallPipeline.search". The tooltip gives the owning function and `file:line`.
+- Group by stage, not by function: a stage is a step a reader would name, and it may hold boxes from several files.
+- A boundary holds boxes that run one after another. Work that runs at the same time goes in lanes inside a boundary, never in separate boundaries.
+- Every boundary holds at least 1 numbered stop. The stop numbers run across the boundaries, in time order.
+- An arrow that crosses a boundary may carry a label that says what crosses it ("rows and label back to the pipeline").
+- Leave 30 px or more between two boundaries. Start the first one below the legend: `top = legend(S, groups=True)` returns that y and adds the "boundary: one stage" key.
+- A small flow (fewer than 5 stops, one stage) needs no boundary.
+
+**Shapes**
 - Numbered circles (`n=` on `node`, or `num`) mark the stops, in time order.
 - A decision is a diamond.
 - Every arrow out of a diamond has a label with the answer ("yes: drain at once", "no").
@@ -182,6 +253,9 @@ The call flow is a diagram, not text. Draw it as inline SVG with `scripts/svg_fl
 - Colours: blue = existing code, amber = store, LLM or external, red = gap where it goes wrong, green = result or new, grey = user input or a neutral question.
 - The legend sits inside the SVG, top-left, with the line "hover a box: function and file:line" (`legend`).
 - Keep the text in a box short: a title and at most 3 short lines.
+- The attribute that decides the choice (rule 14) is a pill in the box (`("p", "needs model · TEI")`), and the legend names the colours with the same words (`legend(S, items=[("store", "needs model"), ("old", "no model")])`).
+- A box that drops claims or rows is red and says which ones and why.
+- One diagram per variant. Run the real class on the same example for every diagram, and print its numbers in the boxes.
 - The detail goes in the closed boxes below the diagram.
 
 **State timeline (read side)**
@@ -202,10 +276,23 @@ The call flow is a diagram, not text. Draw it as inline SVG with `scripts/svg_fl
 - Wrap each SVG in `<div class="table-wrap">`, so a narrow screen scrolls it sideways.
 
 **Under the diagrams**
-- A count line and a closed "How to read the diagrams" box go above the first diagram.
+- A count line and a closed "How to read the diagrams" box go above the first diagram. The count line names the stops and the stages: "A recall pass runs 9 stops, grouped into 4 stages".
+- When the diagram has boundaries, the How to read box has one bullet for them: "A dashed boundary is one stage. Its tab names the stage and the code that runs it."
 - One closed `details` box per stop that needs detail, each with its own id.
-- A closed "Where each box lives (file:line)" box holds one table: Stop / Box / Function / file:line / What it does.
+- A closed "Where each box lives (file:line)" box holds one table: Stop / Stage / Box / Function / file:line / What it does. Drop the Stage column when the diagram has no boundary.
 - That table has its own How to read box and a `th title` on each column.
+
+## Parts and variants (code explainer, optional)
+
+Use it when the subject is a family of 2 or more variants (rankers, strategies, providers, modes). The template has the blocks.
+
+- Count line first: "There are N variants. K need X; N-K do not."
+- One overview table, one row per variant: name, the badge for the deciding fact (rule 14), where it lives (`file:line`), what it does as a `ul.cell`.
+- When variants nest or combine (strategies built from rankers), add a second table: which names are built on which variant, split by the deciding fact.
+- One `h3` per variant with its badge, 2 to 4 bullets with real values from a run, and its own diagram.
+- Every diagram runs the real class on the same example, so the numbers agree across the page.
+- Close with "The same input under every variant": one row per variant, the order it serves, and where the answer sits (green in, amber cut, red missing).
+- Put each variant `h3` in the left menu under its section.
 
 ## Class reference (`base.css`)
 
@@ -229,3 +316,5 @@ The call flow is a diagram, not text. Draw it as inline SVG with `scripts/svg_fl
 | `dl.ev` (`.good`) | Evidence block: `dt` Said / Asked / Reply / Recall / Judge, `dd` value |
 | `ol.steps > li.done / .now` | Progress steps |
 | `p.count` | Count line above a group: "There are N …, grouped into M groups." |
+| `div.layout > nav.toc + main` | Page with the sticky left menu. `nav.toc` has `p.toc-t` and a `ul` of links; a nested `ul` holds the variant links |
+| `ul.cell` | List inside a table cell: one fact per item |

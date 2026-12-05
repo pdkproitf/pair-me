@@ -6,13 +6,15 @@ It has no xmlns attribute, no script and no external link, so check_page.py pass
 Usage, in a page-specific generator script:
 
     import os, sys; sys.path.insert(0, os.path.expanduser("~/.claude/skills/html-explainer/scripts"))
-    from svg_flow import Svg, node, diamond, edge, label, legend, fork, join, lane_header, warns
+    from svg_flow import Svg, node, diamond, edge, label, legend, group, fork, join, lane_header, warns
 
     S = Svg(960, 600, "Behaviour flow of one request", mid="flow")   # mid: unique per SVG on the page
-    legend(S)
-    node(S, 320, 20, 320, 56, "store", [("t", "Load the record"), ("p", "status: new")],
+    top = legend(S, groups=True)              # groups=True: the diagram has stage boundaries
+    group(S, 20, top, 920, 120, "LOAD", "once per request · handler.handle",
+          "handler.handle · handler.py:12")      # one dashed boundary per stage
+    node(S, 320, top + 30, 320, 56, "store", [("t", "Load the record"), ("p", "status: new")],
          "load_record · store/records.py:42", n=1)
-    edge(S, [(480, 76), (480, 110)])
+    edge(S, [(480, top + 86), (480, top + 120)])
     ...
     svg_text = S.render()          # splice into <div class="table-wrap">…</div>
     print(warns or "no width warnings")
@@ -22,6 +24,8 @@ Shapes and classes:
 - node(...) cls: "old" existing code (blue), "store" store / LLM / external (amber),
   "bad" gap where it goes wrong (red; dash=True for a hypothesis), "new" result or new code (green),
   "plain" user input or neutral question (grey).
+- group(...): a dashed boundary around one stage of the request, with a tab
+  "STAGE · how often · owning code". Draw it before the boxes it holds.
 - Text lines: ("t", title), ("s", small text), ("m", mono note), ("p", mono pill badge).
 - Every shape gets a <title> tooltip: give the function and file:line there.
 - warns collects every text line that is wider than its box. Fix all of them before splicing.
@@ -39,7 +43,7 @@ import pathlib
 from html import escape as e
 
 LINE_H = {"t": 17, "s": 15, "m": 15}
-CHAR_W = {"t": 7.4, "s": 6.0, "m": 6.6, "p": 6.6, "hdr": 7.1, "lbl": 6.8}
+CHAR_W = {"t": 7.4, "s": 6.0, "m": 6.6, "p": 6.6, "hdr": 7.1, "lbl": 6.8, "grpt": 7.0}
 warns = []
 
 CSS = """
@@ -65,6 +69,11 @@ CSS = """
   .hdr { fill: var(--fg); }
   .hdt { fill: var(--bg); font: 600 11px var(--mono); letter-spacing: .04em; }
   .num { fill: var(--fg); } .numt { fill: var(--bg); font: 700 12px var(--sans); }
+  .grp { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-dasharray: 7 5; }
+  .grptab { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+  .grpt { fill: var(--fg); font: 700 11px var(--mono); letter-spacing: .05em; }
+  .grps { fill: var(--muted); font: 11px var(--mono); }
+  g.grpg:hover .grp { stroke: var(--fg); }
 """
 
 
@@ -147,16 +156,40 @@ def label(svg, x, y, s, anchor="start", bad=False):
     svg.add(f'<text class="lbl{" bad" if bad else ""}" x="{x}" y="{y}" text-anchor="{anchor}">{e(s)}</text>')
 
 
-def legend(svg, x=14, y=12, items=None, hint="hover a box: function and file:line"):
-    """Colour key, top-left. items: [(cls, text)]; the default is the four meaning colours."""
+def legend(svg, x=14, y=12, items=None, hint="hover a box: function and file:line", groups=False):
+    """Colour key, top-left. items: [(cls, text)]; the default is the four meaning colours.
+    groups=True adds the "boundary: one stage" key, for a diagram drawn with group().
+    Returns the y below the legend: start the first group() there or lower."""
     items = items or [("old", "existing code"), ("store", "store or LLM call"),
                       ("bad", "gap: where it goes wrong"), ("new", "result")]
     for i, (cls, txt) in enumerate(items):
         yy = y + i * 20
         svg.add(f'<rect class="n {cls}" x="{x}" y="{yy}" width="14" height="14" rx="3"/>'
                 f'<text class="m" x="{x + 22}" y="{yy + 11}">{e(txt)}</text>')
+    yy = y + len(items) * 20
     if hint:
-        svg.add(f'<text class="m" x="{x}" y="{y + len(items) * 20 + 12}">{e(hint)}</text>')
+        svg.add(f'<text class="m" x="{x}" y="{yy + 12}">{e(hint)}</text>')
+        yy += 20
+    if groups:
+        svg.add(f'<rect class="grp" x="{x}" y="{yy + 2}" width="14" height="14" rx="3"/>'
+                f'<text class="m" x="{x + 22}" y="{yy + 13}">boundary: one stage</text>')
+        yy += 20
+    return yy + 14
+
+
+def group(svg, x, y, w, h, title, sub, tip):
+    """Dashed boundary around the boxes of one stage, with a tab on its top edge.
+    title: the stage name in capitals ("SEARCH"). sub: how often it runs and the code that
+    owns it ("one pass · RecallPipeline.search"). tip: the owning function and file:line.
+    Draw it before the boxes it holds, and leave 30 px or more between two groups."""
+    tab_w = text_w("grpt", title) + text_w("m", " · " + sub) + 24
+    if tab_w > w - 32:
+        warns.append(f"{svg.mid}: group tab too wide: {title!r} {tab_w:.0f} > {w - 32:.0f}")
+    svg.add(f'<g class="node grpg"><title>{e(tip)}</title>'
+            f'<rect class="grp" x="{x}" y="{y}" width="{w}" height="{h}" rx="14"/>'
+            f'<rect class="grptab" x="{x + 16}" y="{y - 11}" width="{tab_w:.0f}" height="22" rx="6"/>'
+            f'<text x="{x + 28}" y="{y + 4}"><tspan class="grpt">{e(title)}</tspan>'
+            f'<tspan class="grps"> · {e(sub)}</tspan></text></g>')
 
 
 def lane_header(svg, cx, y, w, text, tip=None, h=26):
@@ -199,6 +232,17 @@ def time_axis(svg, x0, x1, y=14, text="time"):
     label(svg, x0, y - 6, text)
 
 
+def check_inventory(svg_text, inventory, mid):
+    """Warn for each inventory item whose file:line no box tooltip names.
+    inventory: [(kind, "file:line", what)] — every fork, decision, store or model call and
+    caught failure on the traced path (see audit_path.py). Call it after render()."""
+    import re
+    tips = " ".join(re.findall(r"<title>(.*?)</title>", svg_text, re.S))
+    for kind, where, what in inventory:
+        if where not in tips:
+            warns.append(f"{mid}: inventory item not drawn: {kind} {where} ({what})")
+
+
 def preview_page(svgs, out):
     """Write a page with base.css inlined around the SVG strings, for a tall headless Chrome screenshot."""
     css = (pathlib.Path(__file__).resolve().parent.parent / "assets" / "base.css").read_text(encoding="utf-8")
@@ -209,35 +253,41 @@ def preview_page(svgs, out):
 
 
 def demo():
-    """Generic demo: start, a stop, a decision with a red gap, 2 lanes at the same time, a join, a result."""
-    S = Svg(960, 680, "Demo behaviour flow: load a record, check it, score and count at the same time, reply", mid="demo")
-    legend(S)
+    """Generic demo: 2 stages in group() boundaries, a decision with a red gap,
+    2 lanes at the same time, a join, a result."""
+    S = Svg(960, 760, "Demo behaviour flow: load a record, check it, score and count at the same time, reply", mid="demo")
+    top = legend(S, groups=True)
     cx = 480
     node(S, 300, 14, 360, 44, "plain", [("t", "User: sends a request for record 42")], "The request body.", rx=22)
-    edge(S, [(cx, 58), (cx, 96)])
-    node(S, 320, 96, 320, 62, "store", [("t", "Load the record (store)"), ("p", "status: new")],
+    edge(S, [(cx, 58), (cx, top + 30)])
+    group(S, 20, top, 920, 210, "LOAD", "once per request · handler.handle", "handler.handle · handler.py:12")
+    y = top + 30
+    node(S, 320, y, 320, 62, "store", [("t", "Load the record (store)"), ("p", "status: new")],
          "load_record · store/records.py:42", n=1)
-    edge(S, [(cx, 158), (cx, 188)])
-    diamond(S, cx, 188, 300, 80, "plain", [("t", "Record found?")], "handler.py:30 (if record is None)")
-    edge(S, [(630, 228), (680, 228)], bad=True)
-    label(S, 640, 220, "no", bad=True)
-    node(S, 680, 198, 260, 60, "bad", [("t", "Gap: no 404 for a missing record"), ("s", "The handler returns 500.")],
+    edge(S, [(cx, y + 62), (cx, y + 92)])
+    diamond(S, cx, y + 92, 300, 80, "plain", [("t", "Record found?")], "handler.py:30 (if record is None)")
+    edge(S, [(630, y + 132), (680, y + 132)], bad=True)
+    label(S, 640, y + 124, "no", bad=True)
+    node(S, 680, y + 102, 250, 60, "bad", [("t", "Gap: no 404 for a missing"), ("s", "The handler returns 500.")],
          "handler.py:31 · hypothesis: the None check is missing", dash=True)
-    edge(S, [(cx, 268), (cx, 300)], arrow=False)
-    label(S, cx + 10, 288, "yes")
-    fork(S, cx, 300, 320, [220, 740], 340, "same time · asyncio.gather", n=2)
-    lane_header(S, 220, 340, 300, "LANE A · SCORE (1 TASK)", "handler.py:40 (asyncio.gather)")
-    lane_header(S, 740, 340, 300, "LANE B · COUNT (1 TASK)", "handler.py:40 (asyncio.gather)")
-    edge(S, [(220, 366), (220, 386)])
-    node(S, 80, 386, 280, 62, "store", [("t", "Score the record (LLM)"), ("m", "2 attempts, then score 0")],
+    edge(S, [(cx, y + 172), (cx, y + 214)], arrow=False)
+    label(S, cx + 10, y + 190, "yes")
+    g2 = top + 240
+    group(S, 20, g2, 920, 330, "SCORE", "once per record · handler.score", "handler.score · handler.py:38")
+    fork(S, cx, y + 214, g2 + 40, [220, 740], g2 + 60, "same time · asyncio.gather", n=2)
+    lane_header(S, 220, g2 + 60, 300, "LANE A · SCORE (1 TASK)", "handler.py:40 (asyncio.gather)")
+    lane_header(S, 740, g2 + 60, 300, "LANE B · COUNT (1 TASK)", "handler.py:40 (asyncio.gather)")
+    edge(S, [(220, g2 + 86), (220, g2 + 106)])
+    node(S, 80, g2 + 106, 280, 62, "store", [("t", "Score the record (LLM)"), ("m", "2 attempts, then score 0")],
          "score · scoring/llm.py:88")
-    edge(S, [(740, 366), (740, 386)])
-    node(S, 600, 386, 280, 62, "old", [("t", "Add 1 to the view counter"), ("p", "views: 7 → 8")],
+    edge(S, [(740, g2 + 86), (740, g2 + 106)])
+    node(S, 600, g2 + 106, 280, 62, "old", [("t", "Add 1 to the view counter"), ("p", "views: 7 → 8")],
          "bump_views · store/counters.py:17")
-    join(S, [(220, 448), (740, 448)], 490, cx, 520)
-    node(S, 320, 520, 320, 62, "old", [("t", "Build the reply"), ("m", "score + views")], "build_reply · handler.py:52", n=3)
-    edge(S, [(cx, 582), (cx, 616)])
-    node(S, 300, 616, 360, 44, "new", [("t", "Reply: score 0.82, views 8")], "The response body.", rx=22)
+    join(S, [(220, g2 + 168), (740, g2 + 168)], g2 + 200, cx, g2 + 230)
+    node(S, 320, g2 + 230, 320, 62, "old", [("t", "Build the reply"), ("m", "score + views")], "build_reply · handler.py:52", n=3)
+    edge(S, [(cx, g2 + 292), (cx, g2 + 356)])
+    node(S, 300, g2 + 356, 360, 44, "new", [("t", "Reply: score 0.82, views 8")], "The response body.", rx=22)
+    S.h = g2 + 420
     return S.render()
 
 

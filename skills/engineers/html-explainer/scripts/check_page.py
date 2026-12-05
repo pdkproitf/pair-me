@@ -57,8 +57,47 @@ def main():
     for m in re.finditer(r"<(p|li|dd|td)\b[^>]*>(.*?)</\1>", body, re.S):
         txt = text_of(m.group(2))
         sentences = len(re.findall(r"[.!?](\s|$)", txt))
-        if len(txt.split()) > 60 or sentences > 2:
+        has_list = bool(re.search(r"<(ul|ol)\b", m.group(2)))
+        if has_list and m.group(1) in ("dd", "td"):
+            continue  # each <li> is checked on its own
+        if m.group(1) == "td" and (len(txt.split()) > 25 or sentences > 1):
+            warns.append(f"table cell with {len(txt.split())} words: \"{txt[:70]}...\" — use a list (ul class=\"cell\"), one fact per item")
+        elif len(txt.split()) > 60 or sentences > 2:
             warns.append(f"long text in <{m.group(1)}> ({len(txt.split())} words): \"{txt[:70]}...\" — split into bullets")
+
+    # left menu: a page with 4 or more sections has one, and every section is in it
+    h2s = re.findall(r"<h2\b([^>]*)>(.*?)</h2>", body, re.S)
+    menu = re.search(r'<nav class="toc".*?</nav>', body, re.S)
+    if len(h2s) >= 4 and not menu:
+        warns.append(f"{len(h2s)} sections and no left menu (<nav class=\"toc\"> in a div.layout): add it")
+    if menu:
+        for attrs, inner in h2s:
+            sid = re.search(r'\bid="([^"]+)"', attrs)
+            if not sid:
+                warns.append(f'section "{text_of(inner)[:40]}" has no id: the menu cannot link to it')
+            elif f'href="#{sid.group(1)}"' not in menu.group(0):
+                warns.append(f'section "{text_of(inner)[:40]}" (#{sid.group(1)}) is not in the left menu')
+
+    # short ids (c1, T3): the Summary has a key, and every id is listed in an item that starts with it
+    id_re = r"[A-Za-z]{1,2}\d{1,3}"
+    summary = re.search(r'<div class="summary".*?</div>', body, re.S)
+    if summary and re.search(rf"<code>{id_re}</code>", summary.group(0)) and not re.search(r"\bids?\b", text_of(summary.group(0)), re.I):
+        warns.append('Summary uses short ids with no key: add a bullet "Ids c1 … cN: what they are" with a link to the list')
+    html_only = re.sub(r"<svg\b.*?</svg>", "", body, flags=re.S)
+    for sid in sorted(set(re.findall(rf"<code>({id_re})</code>", html_only))):
+        if not re.search(rf"<(li|td)\b[^>]*>\s*<code>{sid}</code>", html_only):
+            warns.append(f'short id {sid} is used but no list item or table row starts with <code>{sid}</code> to define it')
+
+    # a large flow diagram is grouped into stages (svg_flow.group)
+    for m in re.finditer(r"<svg\b.*?</svg>", t, re.S):
+        svg = m.group(0)
+        stops = len(re.findall(r'<circle class="num"[^>]*r="11"', svg))
+        if stops > 8 and 'class="grp"' not in svg:
+            label = re.search(r'aria-label="([^"]*)"', svg)
+            warns.append(f'flow diagram "{(label.group(1) if label else "?")[:50]}" has {stops} stops and no stage boundary: group them with svg_flow.group()')
+
+    for m in re.finditer(r'<span class="bd [a-z]+">\s*</span>', body):
+        warns.append("badge with no word: colour is never the only signal")
 
     prev = 0
     for m in re.finditer(r"<table\b.*?</table>", body, re.S):
