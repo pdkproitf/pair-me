@@ -20,6 +20,18 @@ npx skills add pdkproitf/skills@token-wake --global
 
 ---
 
+### [harvest-global-skills](harvest-global-skills/)
+
+> Pull edits and new skills from your global install back into this repo.
+
+Compares the installed skills and agents with the repo copies, lists what is stale, edited, or new, then merges only the new content after you confirm. The repo stays the base.
+
+```bash
+npx skills add pdkproitf/skills@harvest-global-skills
+```
+
+---
+
 ### [high-value-sources](high-value-sources/)
 
 > A vetted, ranked reading list on any topic — technical, business, academic, or current events.

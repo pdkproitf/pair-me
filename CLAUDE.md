@@ -36,6 +36,7 @@ Skills are organized by audience:
 │   │   └── architecture/              # Map system into docs_context layer
 │   │
 │   └── utilities/
+│       ├── harvest-global-skills/     # Pull global skill edits back into this repo
 │       └── token-wake/                # Preserve Claude Pro token window
 │
 └── agents/
