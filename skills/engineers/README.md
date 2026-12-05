@@ -260,6 +260,18 @@ npx skills add pdkproitf/skills@commit
 
 ---
 
+### [clean-worktree](clean-worktree/)
+
+> Clean up linked git worktrees safely — audit every worktree, propose an action for each, act only after confirmation.
+
+Finds unpushed commits, open merges, local edits, leftover `tmp/` folders and docs main lacks; then copies docs, saves patches, pushes, removes and prunes only what you confirm. Never discards unpushed work.
+
+```bash
+npx skills add pdkproitf/skills@clean-worktree
+```
+
+---
+
 ### [create-pr](create-pr/)
 
 > Open a GitHub pull request via the cheapest available method — sourcing its title and body from an existing spec/plan instead of re-analyzing the diff.

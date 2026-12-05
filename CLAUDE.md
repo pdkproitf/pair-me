@@ -29,6 +29,7 @@ Skills are organized by audience:
 │   │   ├── implement/                 # Execute spec phase by phase
 │   │   ├── define-test-case/          # Define acceptance tests (DSL), per implement phase
 │   │   ├── commit/                    # Group changes & write commit messages
+│   │   ├── clean-worktree/            # Audit & safely remove git worktrees
 │   │   ├── document/                  # Generate feature docs from diff
 │   │   ├── save-progress/             # Checkpoint: WIP commit + session file
 │   │   ├── resume-work/               # Restore session and continue
@@ -41,6 +42,7 @@ Skills are organized by audience:
     ├── codebase-indexer.md            # Run `codebase-indexing` skill
     ├── committer.md                   # Run `commit` skill autonomously
     ├── pr-creator.md                  # Run `create-pr` skill end to end
+    ├── worktree-auditor.md            # Run `clean-worktree` step 1 (read-only audit)
     └── tool-installer.md              # setup-machine fan-out worker (one tool each)
 ```
 
