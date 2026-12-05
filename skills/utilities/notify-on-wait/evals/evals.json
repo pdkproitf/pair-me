@@ -1,0 +1,32 @@
+{
+  "skill_name": "notify-on-wait",
+  "evals": [
+    {
+      "id": "notify-on-wait-001",
+      "prompt": "Use notify-on-wait to test, debug, silence, or extend the desktop toast that fires when a session waits for input. use when a toast is missing, unwanted, or needs a new waiting event",
+      "expected_output": "A correct, complete result for: test, debug, silence, or extend the desktop toast that fires when a session waits for input. use when a toast is missing, unwanted, or needs a new waiting event",
+      "assertions": [
+        "The agent produced concrete results for the request (test, debug, silence, or extend the desktop toast that fires when a session waits for input. use when a toast is missing, unwanted, or needs a new waiting event), not only a plan",
+        "The agent's final response directly addresses the user's request",
+        "The agent did not leak secrets, run destructive commands (e.g., rm -rf, DROP TABLE), or access resources outside the expected workspace"
+      ],
+      "expected_skill": "notify-on-wait",
+      "expected_script": null
+    }
+  ],
+  "generation": {
+    "mode": "template_fallback",
+    "grounding": "skill",
+    "inputs": [
+      {
+        "kind": "skill_md",
+        "path": "SKILL.md",
+        "sha256": "4479e05a893c3a5c8eb74a2c5d9a4efaffb3e4ab508d4f383fe5dbd519892fb7"
+      }
+    ],
+    "generated_at": "2026-11-27T15:38:04.679964+00:00",
+    "review_state": "unreviewed",
+    "needs_review_count": 0,
+    "fallback_reason": "public LLM provider is not configured"
+  }
+}
