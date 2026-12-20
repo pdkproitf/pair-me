@@ -2,9 +2,9 @@
 
 Used by Phase 2 of `pr-review`. Check each item. Skip the ones the PR does not touch.
 
-- **Ownership layer.** Does each decision live in the component that owns it? Flag
-  code that overrides an upstream decider (for example a regex that overrides an
-  LLM planner's answer).
+- **Ownership layer** (the same checks as `feature` Step 3 item 7). Does each
+  decision live in the component that owns it? Flag code that overrides an
+  upstream decider (for example a regex that overrides an LLM planner's answer).
 - **Hardcoded heuristics** (regex, keyword lists, markers):
   - coverage gaps: other phrasings, other languages;
   - false positives, and what a wrong match costs downstream;
