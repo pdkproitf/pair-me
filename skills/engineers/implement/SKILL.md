@@ -59,7 +59,7 @@ Use the `branch` convention from `# WORKSPACE` (default: `feat-{short-descriptio
 
 If not already on a feature branch, create one. Skip if the branch already exists.
 
-**Always ask before creating a branch unless the spec or user explicitly says to proceed automatically.**
+**Ask before creating a branch only when the user did not name a branch or worktree and did not say to proceed.** When the invocation already says to create a worktree or branch, create it without asking.
 
 ---
 
@@ -67,14 +67,17 @@ If not already on a feature branch, create one. Skip if the branch already exist
 
 For each phase in the spec's **Step by Step Tasks** section, work **structure first, detail second**. Nothing is written until 4.1 has settled where it goes.
 
+When a subagent runs any step, its brief includes the spec's **Conventions to Follow** section, [`references/naming.md`](references/naming.md), and the project's naming and structure feedback memories.
+
 1. **Lock the structure for this phase** — no code yet.
 
    1. Take the components and boundaries this phase touches from the spec's **Code Structure (High Level)** section, and map each one onto a **real path on disk**. A component the plan called existing must actually be there; a path that moved is structure drift (see below).
-   2. **Reuse or extend before creating.** Before accepting any "New" component, check whether an existing file already owns that responsibility. If one does, extend it and follow its conventions. If nothing does, and the responsibility recurs, consider whether a new convention or reusable pattern is worth proposing — say so rather than inventing one silently.
+   2. **Reuse or extend before creating.** Before accepting any "New" component, check whether an existing file already owns that responsibility. If one does, extend it and follow its conventions, unless that owner sits in the wrong layer; then report it instead of extending it. If nothing does, and the responsibility recurs, consider whether a new convention or reusable pattern is worth proposing — say so rather than inventing one silently.
    3. **Confirm every seam is genuinely injectable.** For each seam the plan named, point at the injection point in current code. A seam that cannot be stubbed independently is a design gap to fix **now**, while it is still cheap — not after the implementation has grown around it.
-   4. **Invoke `design-patterns` in `apply` mode** when this phase realizes a pattern the spec recorded, or when a boundary turns out different on disk than the plan assumed. It maps pattern roles onto real units before any edit, and transforms one role at a time. Take its answer including "no pattern".
-   5. If the spec carries no **Code Structure** section, derive components + boundaries + seams here from the phase's tasks and the codebase.
-   6. **Report the mapping** — component → path, seam → injection point, patterns applied or rejected — and only then continue.
+   4. **Name the owning layer.** For every function the phase adds or moves, name the layer that owns its decision. Logic found in a route, handler or CLI entry (deadline, cache, retry, fallback) moves to the domain before the phase grows it. Report it as structure drift.
+   5. **Invoke `design-patterns` in `apply` mode** when this phase realizes a pattern the spec recorded, or when a boundary turns out different on disk than the plan assumed. It maps pattern roles onto real units before any edit, and transforms one role at a time. Take its answer including "no pattern".
+   6. If the spec carries no **Code Structure** section, derive components + boundaries + seams here from the phase's tasks and the codebase.
+   7. **Report the mapping** — component → path, seam → injection point, patterns applied or rejected — and only then continue.
 
    The output of 4.1 is what the rest of the phase is measured against. Implementation detail may not move a responsibility across one of these boundaries; that is structure drift, not a detail decision.
 
@@ -89,10 +92,20 @@ For each phase in the spec's **Step by Step Tasks** section, work **structure fi
    If `define-test-case` still flags a design gap that 4.1.3 missed, resolve it before implementing, not after.
 
 3. **Implement the detail** — now write the inside of each component locked in 4.1: methods, guards, error handling, wiring. Follow the spec's *intent* (the behavior it describes). Follow a step verbatim only when its structure is also consistent with 4.1, the codebase, and the conventions. Adapt when the codebase has evolved since the spec was written, or when a step's prescribed structure conflicts with the **Code Structure** section, the **Conventions to Follow** section, the **Code quality rules** below, `# WORKSPACE` conventions, or feedback memory — surface the conflict first (see "When the plan doesn't match reality"). A spec that names a specific class or method placement is expressing intent, not a mandate to violate the thin-model / jobs-orchestrate rules.
-4. **Run verification** — execute the relevant commands from the spec's **Validation Commands** section, plus the cases drafted in step 2; fix any failures before marking the phase complete
+4. **Run verification** — execute the relevant commands from the spec's **Validation Commands** section, plus the cases drafted in step 2; fix any failures before marking the phase complete. Then run the **Self-check** at the end of [`references/naming.md`](references/naming.md) on every new or renamed name in the phase diff, and fix each name that fails it before the commit.
 5. **Update the spec** — check off completed items (`- [ ]` → `- [x]`) and mark the phase header `✅` when fully done
-6. **Pause and confirm** — report what was done and ask the user to confirm before moving to the next phase
-7. **Commit the phase** — invoke the `commit` skill to generate the commit message; ask for confirmation before committing
+6. **Commit the phase** — once verification passes and the spec is updated, invoke the `commit` skill to generate the commit message and commit without asking for confirmation. Commit rules:
+   - One commit per phase, not per file
+   - Stage only the files this phase changed
+   - Never commit files under `docs_dir`; leave them uncommitted
+   - Never add a `Co-Authored-By:` or other attribution trailer
+7. **Report and continue** — report one sentence of progress, then start the next phase immediately. Do not ask the user to confirm between phases. Repeat from 4.1 until all phases are done, then go to Step 6.
+
+**Stop and ask only when:**
+- a verification fails and cannot be fixed
+- the plan does not match reality, structure, or conventions (report it in the Issue format below)
+- an action is destructive or irreversible
+- a rename touches a contract name (API endpoint or field, DB column, env var, event field, CLI flag, or a public export used by another module or repo) — see `references/naming.md` rule 6
 
 ### When the plan doesn't match reality — or its own conventions
 
@@ -118,12 +131,13 @@ Proposed: <how you suggest proceeding — e.g. implement the behavior as a servi
 
 - **Respect the planned structure** — implementation detail stays inside the component 4.1 gave the responsibility to. Moving a responsibility across one of those boundaries is structure drift, to be surfaced, not a detail decision to be made quietly.
 - **Keep functions small** — aim for 10–30 lines per method; if a method grows beyond that, it is doing too much
-- **Single responsibility** — each class and method should have one clear concern; name it to reflect exactly what it does
+- **Single responsibility** — each class and method should have one clear concern; name it to reflect exactly what it does. The rule applies to modules too: a touched module with more than one job is reported, with a proposed package split.
+- **Thin entry point** — routes, handlers, consumers and CLI commands only dispatch: validate, call one entry point, map the result.
 - **Function composition** — a function may call multiple other functions as long as they all belong to the same logical concern; preferred over inlining everything into one long method
 - **Thin model** — avoid adding business logic to models; create a service instead. The shape of that service is a Step 4.1 decision, not a detail one — `design-patterns` in `apply` mode is invoked there, once, and its answer (including "no pattern") is binding here.
 - **Group related steps** — steps that are tightly coupled (e.g. building objects only to immediately pass them to the next call) should be grouped into a single method rather than exposed as individual steps in the orchestrator
 - **Clean orchestrators** — top-level service methods should read as a sequence of high-level calls; implementation details live in helpers, not in the orchestrator
-- **Naming convention** — use clear action verbs: `validate*()`, `extract*()`, `build*()`, `verify*()`, `check*()`, `process*()`, `persist*()`
+- **Naming** — every name this phase creates or changes follows [`references/naming.md`](references/naming.md): the name tells the behavior (what a variable holds, what a function does, the one job of a class), existing codebase convention first, one term per concept, a verb that tells cost and side effect (`get` / `fetch` / `find` / `build` / `save` …), no vague or misleading words, visibility marker kept in a rename. A new reader must know from the name what it returns, whether it can fail or be empty, and what it changes. Test names follow `define-test-case` instead.
 
 ---
 
@@ -149,10 +163,11 @@ Ask whether the user wants to run the project's full test suite (not just the sp
 
 ## Report
 
-While implementing, list all steps as they complete.
+While implementing, report one line of progress per completed phase.
 
-When all phases are complete:
+When all phases are complete, give the full report:
 - One bullet per phase summarising what was implemented
 - Files created or modified
 - Verification results (commands run and their outcomes)
+- Misleading names found outside the phase scope and not changed — `name` at `file:line`, the problem, the proposed name (or "none")
 - Output of `git diff --stat`

@@ -11,11 +11,11 @@
 For each phase it works structure first, detail second:
 1. Locks the planned structure onto real files — components mapped to paths, seams confirmed injectable, `design-patterns` in `apply` mode where a pattern is being realized
 2. Drafts seam-anchored test cases via `define-test-case`
-3. Implements the detail inside those components
-4. Runs the spec's validation commands and fixes failures
+3. Implements the detail inside those components, with names that follow `references/naming.md`
+4. Runs the spec's validation commands and the naming self-check, and fixes failures
 5. Updates checkboxes in the spec (`- [ ]` → `- [x]`)
-6. Reports what was done and waits for confirmation before moving on
-7. Commits the phase using the `commit` skill
+6. Commits the phase using the `commit` skill
+7. Reports one line of progress and starts the next phase without asking for confirmation
 
 If the spec has checkmarks from a prior session, it picks up from the first unchecked step.
 
