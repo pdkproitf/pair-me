@@ -4,7 +4,7 @@ Assess a design option or spec before code exists.
 
 1. Read the design document, spec, or the option under discussion.
 2. Map described behavior to patterns — both explicit mentions ("plugins that can be swapped" → Strategy) and implicit ones. Assess named patterns for correct application, not just presence.
-3. Run `SKILL.md` Step 3 on each candidate. Read only the surviving candidates' core `## <Pattern>` sections — never the matching `-examples.md` file. Design mode never names classes or methods (see below), so the structure diagram and before/after code there are dead weight.
+3. Run `SKILL.md` Step 3 on each candidate. Read only the surviving candidates' core `## <Pattern>` sections — never the matching `-examples.md` file. Design mode never names classes or methods (see below), so the structure diagram and before/after code there are dead weight. Always check each component against `references/architectural-patterns.md` → **Layered Architecture (N-Tier)** → **Code smell signals**, even when no pattern survives.
 4. Report per surviving candidate:
 
 ```
