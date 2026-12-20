@@ -71,6 +71,13 @@ Follow these steps **in order**. Do not skip ahead.
 4. **Say for each component whether it is new or existing.** Existing wins by default: reuse or extend before creating. A new file needs a one-line reason why no existing component owns the responsibility.
 5. **State the extension point** if the structure has one — how the next variant gets added ("a new provider implements the provider interface and registers in the provider map"). No extension point for a hypothetical second variant; one implementation needs no abstraction.
 6. Record the result in the plan's **Code Structure** section, and record every surviving pattern in **Conventions to Follow** as a rule to validate against ("payment providers are selected through a strategy interface, not a conditional"), never as a class to create.
+7. **Check placement and names** for each component, file and folder the plan names:
+   - **Layer:** it sits in the layer that owns the decision. A route, handler or consumer only validates, calls one entry point and maps the result. A rule, cache, deadline or retry is a domain component, even when the code today puts it in the route.
+   - **Core vs variant:** the shared flow names no variant. Each variant plugs in through one contract in its own folder. A change for one variant stays in its folder.
+   - **Generic:** a mechanism with no domain words goes to the shared layer as a separate package, with an import-direction test.
+   - **Folder:** group by function, then by owner. Never create one folder per change. Files that several owners share sit one level up.
+   - **Names:** each name passes rules 2, 4 and 5 of the `implement` skill's `references/naming.md`, including every name in a rename table.
+   - Record an existing component that fails a check under **Notes** as **Convention drift**, with the proposed fix.
 
 **Stay above the method line.** Components, responsibilities, boundaries, seams, and direction of dependency are in scope. Method names, method signatures, method length, helper extraction, and the internal shape of any component are **not** — those are decided against real code by `implement`, per Constraint 2.
 
@@ -182,6 +189,8 @@ real files per phase and decides the inside of each component against real code.
 | `<layer participant>` | <single responsibility> | Existing — `path/to/file` |
 | `<layer participant>` | <single responsibility> | New — <why no existing component owns this> |
 
+<Each component, file and folder above passes the Step 3 item 7 checks. An existing one that fails goes under **Notes** as **Convention drift**.>
+
 ### Boundaries
 
 - `<caller>` → `<callee>` — <what crosses: DTO / ID / event / row> · <transport if it leaves the process>
@@ -279,7 +288,7 @@ real files per phase and decides the inside of each component against real code.
 ---
 
 ## Notes
-<Optional: future considerations, known limitations, required libraries, or dependencies on other features.>
+<Optional: future considerations, known limitations, required libraries, or dependencies on other features. List each **Convention drift** from Step 3 item 7 here, with the proposed fix.>
 ```
 
 ---
@@ -298,7 +307,7 @@ docs/specs/1711234567-chore-fix-nil-publish-job-args.md
 ## Constraints
 
 1. **Resolve everything before writing** — No open questions in the final plan.
-2. **Match existing conventions** — Mirror the naming, file organization, and API patterns found in the codebase. Prescribe **component-level** structure in Step 3 (which components exist, what each is responsible for, how they connect, which boundaries are seams). Do not prescribe **method-level** structure (method names, signatures, method length, helper extraction, the inside of any component) — that is decided against real code at implementation time, not planning time.
+2. **Match existing conventions** — Mirror the naming, file organization, and API patterns found in the codebase, unless the existing code fails a Step 3 item 7 check. Then propose the fix instead of copying it (example: `user_memory/` copied as `companion_memory/`). Prescribe **component-level** structure in Step 3 (which components exist, what each is responsible for, how they connect, which boundaries are seams). Do not prescribe **method-level** structure (method names, signatures, method length, helper extraction, the inside of any component) — that is decided against real code at implementation time, not planning time.
 3. **Incremental and testable** — Each phase should be shippable and verifiable on its own.
 4. **Be specific — about *what* and *where*, not *how*** — Avoid vague tasks like "update the config". Name the file and the behavior that changes. "Where" now includes the **owning component** settled in Step 3 — which participant holds the responsibility, and which boundary it sits behind. It stops there: do not invent a specific method to add, or decide how the component splits internally — that is method-level (see constraint 2), validated against the **Conventions to Follow** section at implementation time. Write "cancel sibling jobs when one fails — owned by the clip publishing service" (behavior + component), not "add `PublishClipJob.cancel_siblings` class method" (method-level).
 5. **Fail loudly** — If a required tool is missing or an argument is invalid, stop and say so clearly.
